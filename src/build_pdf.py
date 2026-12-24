@@ -10,13 +10,17 @@ from functools import lru_cache
 ROOT = Path(__file__).resolve().parents[1]
 folder = ROOT / 'output' / 'pdf'
 folder.mkdir(exist_ok=True,parents=True)
-out=folder/'三维重建_从激光几何到混合训练.pdf'
+out=folder/'三维重建_研究生研习版.pdf'
 for name,file,num in [('C','msyh.ttc',0),('B','msyhbd.ttc',0),('M','cambria.ttc',1),('A','arial.ttf',0),('D','arialbd.ttf',0),('K','consola.ttf',0)]:
     pm.registerFont(TTFont(name,'C:/Windows/Fonts/'+file,subfontIndex=num))
 W,H=A4
-c=Canvas(str(out),pagesize=A4,pageCompression=1)
-c.setTitle('三维重建 | 从激光几何到混合训练')
-c.setAuthor('三维重建 · 春季研习教材')
+running_title = '从激光几何到混合训练'
+home_page = 'p2'
+questions={};solutions={}
+if __name__ == '__main__':
+    c=Canvas(str(out),pagesize=A4,pageCompression=1)
+    c.setTitle('三维重建 | 从激光几何到混合训练 · 研究生研习版')
+    c.setAuthor('三维重建 · 春季研习教材')
 
 navy='#112C41'; ink='#203847';gray='#496572';lite='#EAF2F3';paper='#F4F8F8'; teal='#00776E';red='#B94E2E'; gold='#FFB16B';blue='#295E99';white='#FFFFFF';muted='#96B2BB';mint='#5CE3C5'
 L=47;R=W-L;B=R-L
@@ -216,9 +220,49 @@ def pic(name,y):
                 if j%6==0:pt(x+87*cos(a),54+32*sin(a)+dr*(j-32),2.6,navy)
             t(x,56,['轨迹首尾错开','子图随锚点校正'][k]);pt(x+87,54-32*dr,3);pt(x+87,54+32*dr,3)
 
+    if name=='feed':
+        for j,row in enumerate([('已知相机','平面假设与匹配','融合多视图深度'),('图像对','局部点图与描述子','对齐到全局'),('整组图像','交替注意力','深度与位姿')]):
+            yy=3+38*j
+            for x,word in zip([0,163,333],row):
+                rect(u+x,v+yy,138,27,[navy,teal,blue][j])
+                t(x+69,yy+17,word,white,'m',9.7)
+            for x in (141,304): ar(x,yy+13,x+17,yy+13,gray)
+    if name=='permutation':
+        for i,label in enumerate(['图像 A','图像 B','图像 C']):
+            col=[teal,blue,red][i]
+            a=18+34*i
+            b=18+34*((i+1)%3)
+            for x,h in [(0,a),(164,b),(325,a)]:
+                rect(u+x,v+h-12,144,25,col)
+                t(x+72,h+4,[label,'推理  ·  '+label,'恢复 ID  ·  '+label][[0,164,325].index(x)],white)
+            ar(145,a,163,b,col)
+            ar(309,b,324,a,col)
+    if name=='registers':
+        for idx,label in enumerate(['完整的跨帧交互','仅寄存器跨帧交互']):
+            base=34+idx*247
+            for i in range(2):
+                for a in range(4):
+                    for b in range(4):
+                        if not idx or (a==0 and b==0):
+                            l(base+80*i,10+a*20,base+80*(i+1),10+b*20,red if a==b==0 else '#B2C7D4',1.6 if a==b==0 else .65)
+            for i in range(3):
+                for q in range(4):pt(base+i*80,10+20*q,5.1,red if q==0 else blue)
+            t(base+80,99,label,navy,'m',10)
+    if name=='field':
+        def fn(k,x):
+            a=.92/(1+exp(-(x-76)/17))
+            b=.83/(1+exp(-(x-154)/20))
+            return [a,b,min(a,b)][k]
+        for i in range(2):
+            o=14+i*242
+            l(o,84,o+211,84);l(o,84,o,4)
+            l(o,46,o+211,46,'#A0B5C1',.6)
+            for k in ([0,1] if i==0 else [2]):
+                for x in range(210):l(o+x,84-76*fn(k,x),o+x+1,84-76*fn(k,x+1),[blue,red,teal][k],1.55)
+            t(o+105,103,['两视角分别查询','取最小值，阈值 0.5'][i],navy)
 def cover():
     rect(0,0,W,H,navy)
-    txt(L,62,'SPRING  /  12 WEEKS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
+    txt(L,62,'SPRING  /  13 CHAPTERS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
     txt(L-3,176,'三维重建',57,'B',white)
     txt(L,231,'从激光几何到混合训练',27,'C',white)
     txt(L,272,'MVS    /    Mesh    /    SDF    /    NeRF    /    3DGS    /    2DGS    /    Hybrid',13,'A',mint)
@@ -238,10 +282,10 @@ def cover():
             else:
                 ell(x,y,10+rng.random()*4,4+rng.random()*2,12+13*cos(j/5),gold if i>28 else '#88DCD0',.23+rng.random()*.58)
     line(L,737,R,737,'#496070',.6)
-    txt(L,771,'面向 SLAM 工程师的春季研习教材',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
+    txt(L,771,'研究生研习版    /    SLAM 与三维视觉',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
     c.bookmarkPage('p1');c.addOutlineEntry('三维重建','p1');c.showPage()
 def frame(n,section):
-    txt(L,35,'三维重建',10,'B',navy);txt(L+60,35,'从激光几何到混合训练',9,'C',gray);txt(R,35,section,9,'B',teal,'r')
+    txt(L,35,'三维重建',10,'B',navy);txt(L+60,35,running_title,9,'C',gray);txt(R,35,section,9,'B',teal,'r')
     line(L,47,R,47,'#C5D6DA',.7);line(L,792,R,792,'#C5D6DA',.7)
     txt(L,812,'3D RECONSTRUCTION     /     SPRING STUDY',8,'D',gray);txt(R,814,'%02d'%n,11,'D',teal,'r')
 def table(rows,y,draw):
@@ -310,7 +354,7 @@ def body(lines,factor,draw=False):
 def makepage(n,a):
     header,*lines=a;sec,title,sub=header.split('|')
     frame(n,sec)
-    c.linkRect('','p2',(L,H-43,L+185,H-19),relative=0,thickness=0)
+    c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
     c.bookmarkPage('p'+str(n));c.addOutlineEntry(sec.split(' / ')[0]+'  '+title,'p'+str(n),level=0)
     txt(L,83,title,23,'B',navy,maxw=B);txt(L,108,sub,10.5,'C',teal,maxw=B)
     scale=1.09
@@ -319,29 +363,30 @@ def makepage(n,a):
     print(n,round(scale,3),round(y))
     if y>775:print('OVER',n)
 def toc(pages):
-    frame(2,'目录  /  春季十二周')
-    txt(L,88,'十二周，从一条射线到一张地图',22,'B',navy)
-    txt(L,113,'先看第 3 页技术脉络。每周一章，先推导再做实训。建议每周投入 5–8 小时，GPU 机时另计。',10.3,'C',gray)
-    items=[('相机与观测', '射线、时间与标定', 'Redwood  ·  重投影'), ('稠密重建', '双目、SGM、SfM 与 MVS', 'Middlebury 与 COLMAP'), ('体融合', 'TSDF、提面与 KinectFusion', 'Redwood  ·  四帧融合'), ('局部平面', 'PCA、NDT 与有限支持域', 'Redwood  ·  平面拟合'), ('Mesh', '剖分、拓扑与 Poisson', 'Redwood  ·  网格断边'), ('可微纹理', 'UV、光栅化与曝光', 'Redwood  ·  梯度核对'), ('神经场', 'NeRF、神经 SDF 与 NeuS', 'LLFF Fern  ·  辐射场'), ('3DGS', '投影、合成、增密与剪枝', 'DTU  ·  留出视角'), ('2DGS', '盘面求交、法向与几何消融', 'DTU  ·  提面与测距'), ('几何约束', 'SuGaR、OMeGa 与 GS-SDF', 'Replica  ·  插值与外推'), ('混合训练', '像素合成与联合优化', 'Redwood  ·  遮挡分层'), ('融合建图', 'LIC2、回环与 Lightning-LM', 'Retail_Street  ·  图集对照')]
-    for j,(a,b,d) in enumerate(items+[('附录','符号、文献与公开数据入口','手推题答案见第 72–79 页')]):
-        ix=next(i+3 for i,p in enumerate(pages) if p[0].startswith('%02d '%(j+1) if j<12 else '附录'))
-        y=143+j*43
-        if j%2==0:rect(L,y,B,42,paper)
-        txt(L+9,y+26,'%02d'%(j+1) if j<12 else '+',11,'D',teal);txt(L+38,y+26,a,11,'B',navy)
+    frame(2,'目录  /  春季研习计划')
+    txt(L,88,'从一条射线到一张有尺度的地图',22,'B',navy)
+    txt(L,113,'先看第 3 页技术脉络。第 13 章可以接在第 2 章后先读。每章先推导再实训，GPU 机时另计。',10.3,'C',gray)
+    items=[('相机与观测', '射线、时间与标定', 'Redwood  ·  重投影'), ('稠密重建', '双目、SGM、SfM 与 MVS', 'Middlebury 与 COLMAP'), ('体融合', 'TSDF、提面与 KinectFusion', 'Redwood  ·  四帧融合'), ('局部平面', 'PCA、NDT 与有限支持域', 'Redwood  ·  平面拟合'), ('Mesh', '剖分、拓扑与 Poisson', 'Redwood  ·  网格断边'), ('可微纹理', 'UV、光栅化与曝光', 'Redwood  ·  梯度核对'), ('神经场', 'NeRF、神经 SDF 与 NeuS', 'LLFF Fern  ·  辐射场'), ('3DGS', '投影、合成、增密与剪枝', 'DTU  ·  留出视角'), ('2DGS', '盘面求交、法向与几何消融', 'DTU  ·  提面与测距'), ('几何约束', 'SuGaR、OMeGa 与 GS-SDF', 'Replica  ·  插值与外推'), ('混合训练', '像素合成与联合优化', 'Redwood  ·  遮挡分层'), ('融合建图', 'LIC2、回环与 Lightning-LM', 'Retail_Street  ·  图集对照'), ('前馈几何','VGGT、π³ 与 VGGT-Ω','DTU  ·  换序与初值')]
+    key=min(solutions.values())
+    for j,(a,b,d) in enumerate(items+[('附录','符号、文献与公开数据入口',f'手推题答案见第 {key}–{len(pages)+2} 页')]):
+        ix=next(i+3 for i,p in enumerate(pages) if p[0].startswith('%02d '%(j+1) if j<13 else '附录'))
+        y=135+j*40
+        if j%2==0:rect(L,y,B,39,paper)
+        txt(L+9,y+26,'%02d'%(j+1) if j<13 else '+',11,'D',teal);txt(L+38,y+26,a,11,'B',navy)
         txt(L+119,y+26,b,10.1,'C',ink);txt(L+317,y+26,d,9.5,'C',gray);txt(R-12,y+26,'%02d'%ix,10,'D',teal,'r')
-        c.linkRect('',f'p{ix}',(L,H-y-42,(L+304 if j==12 else R),H-y),relative=0,thickness=0)
-    para('方括号编号对应书末文献。论文和仓库基准均按来源标注。“本书实测”来自公开样例的计算结果。“课程目标”是自测门槛。第 2 章实训 B 与第 7–10、12 章用 CUDA。点击手推题和解答标题可双向跳转。',721,10.1,'C',gray,17)
-    c.linkRect('','p72',(L+306,H-701,R-40,H-662),relative=0,thickness=0)
+        c.linkRect('',f'p{ix}',(L,H-y-40,(L+304 if j==13 else R),H-y),relative=0,thickness=0)
+    para('方括号编号对应书末文献。论文和仓库基准均按来源标注。“本书实测”来自公开样例的计算结果。“课程目标”是自测门槛。第 2 章实训 B 与第 7–10、12、13 章用 CUDA。点击手推题和解答标题可双向跳转。',721,10.1,'C',gray,17)
+    c.linkRect('',f'p{key}',(L+306,H-695,R-40,H-655),relative=0,thickness=0)
     c.linkRect('','p3',(L,H-120,R,H-96),relative=0,thickness=0)
     c.bookmarkPage('p2');c.addOutlineEntry('目录与周计划','p2');c.showPage()
-pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
-questions={};solutions={}
-for i,p in enumerate(pages,3):
-    for row in p[1:]:
-        if row.startswith('!手推 '):
-            for num in re.findall(r'[0-9]+[.][0-9]+',row.split('|')[0]):questions[num]=i
-        if row.startswith('#') and p[0].startswith('参考答案'):solutions[row[1:].split('　')[0]]=i
-assert set(questions)==set(solutions) and len(questions)==45,(questions,solutions)
-cover();toc(pages)
-for j,a in enumerate(pages):makepage(j+3,a);c.showPage()
-c.save();print('missing',missing,'pages',len(pages)+2)
+if __name__ == '__main__':
+    pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
+    for i,p in enumerate(pages,3):
+        for row in p[1:]:
+            if row.startswith('!手推 '):
+                for num in re.findall(r'[0-9]+[.][0-9]+',row.split('|')[0]):questions[num]=i
+            if row.startswith('#') and p[0].startswith('参考答案'):solutions[row[1:].split('　')[0]]=i
+    assert set(questions)==set(solutions) and len(questions)==65,(questions,solutions)
+    cover();toc(pages)
+    for j,a in enumerate(pages):makepage(j+3,a);c.showPage()
+    c.save();print('missing',missing,'pages',len(pages)+2)

@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 file=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name("SampleRedwoodRGBDImages.zip")
 if not file.is_file():
-    raise SystemExit("请按教材第 71 页 [20] 下载数据并保留压缩包，将路径作为参数传入。")
+    raise SystemExit("请按教材附录 [20] 下载数据并保留压缩包，将路径作为参数传入。")
 Z=ZipFile(file)
 D=np.stack([np.array(Image.open(BytesIO(Z.read(f'depth/{i:05d}.png')))) for i in range(5)])*.001
 C=np.stack([np.array(Image.open(BytesIO(Z.read(f'color/{i:05d}.jpg')))) for i in range(5)])/255.

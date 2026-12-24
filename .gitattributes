@@ -1,0 +1,7 @@
+*.pdf binary
+*.zip binary
+*.py whitespace=cr-at-eol
+*.txt whitespace=cr-at-eol
+*.md whitespace=cr-at-eol
+.gitignore whitespace=cr-at-eol
+.gitattributes whitespace=cr-at-eol
