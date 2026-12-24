@@ -4,13 +4,14 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import HexColor,Color
 from reportlab.pdfbase import pdfmetrics as pm
 from reportlab.pdfbase.ttfonts import TTFont
-import math, random, re
+import math, random, re, sys
 from math import sin,cos,pi,exp,sqrt
 from functools import lru_cache
 ROOT = Path(__file__).resolve().parents[1]
-folder = ROOT / 'output' / 'pdf'
+local_reader = __name__ == '__main__' and '--local' in sys.argv
+folder = ROOT / 'output' / ('local' if local_reader else 'pdf')
 folder.mkdir(exist_ok=True,parents=True)
-out=folder/'三维重建_研究生进阶版.pdf'
+out=folder/'三维重建.pdf'
 for name,file,num in [('C','msyh.ttc',0),('B','msyhbd.ttc',0),('M','cambria.ttc',1),('A','arial.ttf',0),('D','arialbd.ttf',0),('K','consola.ttf',0)]:
     pm.registerFont(TTFont(name,'C:/Windows/Fonts/'+file,subfontIndex=num))
 W,H=A4
@@ -19,7 +20,7 @@ home_page = 'p2'
 questions={};solutions={}
 if __name__ == '__main__':
     c=Canvas(str(out),pagesize=A4,pageCompression=1)
-    c.setTitle('三维重建 | 从激光几何到混合训练 · 研究生进阶版')
+    c.setTitle('三维重建 · 从激光几何到混合训练')
     c.setAuthor('三维重建 · 春季研习教材')
 
 navy='#112C41'; ink='#203847';gray='#496572';lite='#EAF2F3';paper='#F4F8F8'; teal='#00776E';red='#B94E2E'; gold='#FFB16B';blue='#295E99';white='#FFFFFF';muted='#96B2BB';mint='#5CE3C5'
@@ -221,7 +222,7 @@ def pic(name,y):
         from zipfile import ZipFile
         from PIL import Image
         from io import BytesIO
-        with ZipFile(folder / 'SampleRedwoodRGBDImages.zip') as fp:
+        with ZipFile(ROOT / 'output' / 'pdf' / 'SampleRedwoodRGBDImages.zip') as fp:
             im=Image.open(BytesIO(fp.read('depth/00000.png')))
             sample=[im.getpixel((j,240)) for j in range(640)]
         for k in [1,1.5,2,2.5,3]:
@@ -366,7 +367,7 @@ def pic(name,y):
             t(o+105,103,['两视角分别查询','取最小值，阈值 0.5'][i],navy)
 def cover():
     rect(0,0,W,H,navy)
-    txt(L,62,'GRADUATE COURSE    /    13 CHAPTERS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
+    txt(L,62,'3D RECONSTRUCTION    /    13 CHAPTERS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
     txt(L-3,176,'三维重建',57,'B',white)
     txt(L,231,'从激光几何到混合训练',27,'C',white)
     txt(L,272,'MVS    /    Mesh    /    SDF    /    3DGS    /    2DGS    /    Hybrid    /    Feed-forward',13,'A',mint)
@@ -386,7 +387,7 @@ def cover():
             else:
                 ell(x,y,10+rng.random()*4,4+rng.random()*2,12+13*cos(j/5),gold if i>28 else '#88DCD0',.23+rng.random()*.58)
     line(L,737,R,737,'#496070',.6)
-    txt(L,771,'研究生进阶版    /    SLAM 与三维视觉',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
+    txt(L,771,'SLAM 与三维视觉',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
     c.bookmarkPage('p1');c.addOutlineEntry('三维重建','p1');c.showPage()
 def frame(n,section):
     txt(L,35,'三维重建',10,'B',navy);txt(L+60,35,running_title,9,'C',gray);txt(R,35,section,9,'B',teal,'r')
@@ -457,9 +458,100 @@ def body(lines,factor,draw=False):
             y+=43*g
         else:y=para(raw,y,s,'C',ink,lead,draw=draw)+8*g
     return y-8*g
+def read_pages(path):
+    return [[l.strip() for l in part.splitlines() if l.strip()]
+            for part in path.read_text(encoding='utf8').split('%%') if part.strip()]
+
+
+def add_reader(pages):
+    global reading_start, reading_end, reading_index, reading_links
+    first_answer = next(i for i,a in enumerate(pages) if a[0].startswith('参考答案 /'))
+    reading_start=first_answer+3
+    thematic=read_pages(Path(__file__).with_name('readings.txt'))
+    companion=read_pages(Path(__file__).with_name('reader.txt'))
+    assert len(thematic)==14 and len(companion)==16
+    selected=read_pages(folder/'selected.txt') if local_reader else []
+    if local_reader:assert len(selected)==14
+    for block in companion+selected:
+        ident,header=block[0].split(' / ',1)
+        group='论文对读' if ident.isdigit() else '中文节译'
+        block[0]=group+' / '+ident+'　'+header
+    book=[['阅读索引 / 论文附录|专题阅读与中文节译|']]+thematic+companion+selected
+    reading_end=reading_start+len(book)-1
+    # Offsets from the appendix cover, with one cover shared across both builds.
+    reading_index=[
+        (1,3,'稠密重建与网格','COLMAP · MVSNet · KinectFusion · Poisson'),
+        (4,7,'辐射场、曲面与贴图','NeRF · NeuS · 3DGS · 2DGS · PGSR · GStex'),
+        (8,9,'Mesh + GS 专题','SuGaR · OMeGa · Hybrid Mesh-Gaussian'),
+        (10,11,'激光与视觉融合','GS-SDF · R3LIVE · FAST-LIVO2'),
+        (12,14,'前馈几何','DUSt3R · MASt3R-SLAM · π³ · VGGT-Ω'),
+        (15,19,'五篇对读　跟踪与建图','Gaussian-SLAM · MonoGS · Gaussian-LIC / LIC2'),
+        (20,21,'五篇对读　混合渲染','联合优化、透射率掩码与消融'),
+        (22,30,'A　Gaussian-SLAM','子图、跟踪、建图和实验　·　正文与附录节译')]
+    if local_reader:
+        reading_index.extend([
+            (31,33,'B　MonoGS','位姿雅可比、共视窗口与地图优化'),
+            (34,36,'C　Gaussian-LIC','连续时间里程计与在线高斯地图'),
+            (37,41,'D　Gaussian-LIC2','相机因子、深度补全与几何监督'),
+            (42,44,'E　Hybrid Mesh-Gaussian','网格与高斯混合表示　·　方法与实验节译')])
+    assert reading_start+reading_index[-1][1]==reading_end
+    reading_links={11:1,21:2,36:3,49:4,57:5,70:6,79:7,81:8,83:10,89:9,90:9,100:20,
+                   103:11,104:22,105:16,109:17,119:12,123:13,128:14}
+    if local_reader:
+        reading_links.update({91:42,96:43,97:44,104:31,105:34,109:37})
+    return pages[:first_answer]+book+pages[first_answer:]
+
+
+def reading_cover(n):
+    c.bookmarkPage('p'+str(n))
+    c.addOutlineEntry('论文附录　阅读索引','p'+str(n),level=0)
+    frame(n,'论文附录  /  阅读索引')
+    c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
+    txt(L,84,'专题阅读与中文节译',24,'B',navy)
+    txt(L,109,'点击下方各行进入专题。页脚可返回本索引，正文中的对应章节也有直达入口。',10.6,'C',teal)
+    y=130
+    step=36 if local_reader else 47
+    for j,(a,b,topic,detail) in enumerate(reading_index):
+        start=reading_start+a
+        accent=a in (8,42)
+        rect(L,y,B,step-1,('#FAEEE2' if accent else paper if not j%2 else lite))
+        txt(L+9,y+step*.61,topic,10.3,'B',red if accent else navy,maxw=146)
+        txt(L+164,y+step*.61,detail,9.3,'C',ink,maxw=B-230)
+        txt(R-9,y+step*.61,f'{start}–{reading_start+b}',10,'D',teal,'r')
+        c.linkRect('',f'p{start}',(L,H-y-step,R,H-y),relative=0,thickness=0)
+        y+=step
+    y+=20
+    txt(L,y,'译文范围与出处',12.4,'B',navy)
+    y=para('专题中的 NeuS、3DGS、2DGS、GStex 和 π³ 各含摘要节译。A 组为 Gaussian-SLAM 正文和附录节译。以上六篇依原文 CC BY 4.0 许可翻译和节选，署名、版本和原文链接列在对应页。',y+10,10.4,'C',ink,16.8)
+    y+=7
+    label='CC BY 4.0　许可与署名说明'
+    txt(L,y+12,label,10,'B',teal)
+    c.linkURL('https://creativecommons.org/licenses/by/4.0/',(L,H-y-16,L+220,H-y+1),relative=0,thickness=0)
+    y+=25
+    if local_reader:
+        y=para('B 至 E 组依据本地论文节译，供个人研习。保留主要方法和实验选段，部分图表与相关工作省略。上述六篇的许可不延伸至 B 至 E 组。',y,10.4,'C',ink,16.8)+5
+    y=para('“中文导读”“译注”和阅读练习为教材编写内容。译文中的“我们”指原论文作者。论文的式号、图号和实验数值按各篇原文理解。所有译文均为非官方节译。',y,10.4,'C',gray,16.8)
+    assert y<780,y
+
+
 def makepage(n,a):
     header,*lines=a;sec,title,sub=header.split('|')
+    if home_page=='p2' and n==reading_start:
+        reading_cover(n)
+        return
     frame(n,sec)
+    if home_page=='p2':
+        def reading_button(text,number):
+            txt(R-43,813,text,9,'B',teal,'r')
+            c.linkRect('',f'p{number}',(R-186,H-824,R-36,H-796),relative=0,thickness=0)
+        if reading_start<n<=reading_end:
+            reading_button('返回论文索引  /  '+str(reading_start),reading_start)
+            if local_reader and n in (reading_start+8,reading_start+9,reading_start+20,reading_start+21):
+                txt(L+204,813,'混合论文节译',9,'B',red)
+                c.linkRect('',f'p{reading_start+42}',(L+198,H-824,L+278,H-796),relative=0,thickness=0)
+        elif n in reading_links:
+            ix=reading_start+reading_links[n]
+            reading_button(('Mesh + GS 节译' if reading_links[n] in (42,43,44) else '论文附录')+'  /  '+str(ix),ix)
     c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
     c.bookmarkPage('p'+str(n))
     group=sec.split(' / ')[0]
@@ -467,7 +559,12 @@ def makepage(n,a):
         makepage.last=group
         titles=['观测与不确定性','稠密重建与束调整','体融合','平面配准','网格与拓扑','可微纹理','辐射场与 SDF','三维高斯','表面高斯','混合几何','联合训练','融合 SLAM','前馈重建']
         c.addOutlineEntry(group+('  '+titles[int(group)-1] if group.isdigit() else ''),'p'+str(n),level=0)
-    c.addOutlineEntry(title,'p'+str(n),level=int(home_page=='p2'))
+    if group=='中文节译':
+        tag=sec.split(' / ')[1].split('　')[0]
+        name=dict(A='Gaussian-SLAM',B='MonoGS',C='Gaussian-LIC',D='Gaussian-LIC2',E='Hybrid Mesh-Gaussian')[tag[0]]
+        if tag.endswith('1'):c.addOutlineEntry(name,'p'+str(n),level=1)
+        c.addOutlineEntry(tag+'  '+title,'p'+str(n),level=2)
+    else:c.addOutlineEntry(title,'p'+str(n),level=int(home_page=='p2'))
     txt(L,83,title,23,'B',navy,maxw=B);txt(L,108,sub,10.5,'C',teal,maxw=B)
     scale=1.09
     while body(lines,scale)>769 and scale>.805:scale-=.005
@@ -500,13 +597,17 @@ def toc(pages):
         txt(L+9,y+26,'%02d'%(j+1) if j<13 else '+',11,'D',teal);txt(L+38,y+26,a,11,'B',navy)
         txt(L+119,y+26,b,10.1,'C',ink);txt(L+317,y+26,d,9.5,'C',gray);txt(R-12,y+26,'%02d'%ix,10,'D',teal,'r')
         c.linkRect('',f'p{ix}',(L,H-y-40,(L+304 if j==13 else R),H-y),relative=0,thickness=0)
-    para('方括号编号对应书末文献。论文和仓库基准均按来源标注。“本书实测”来自公开样例的计算结果。“课程目标”是自测门槛。第 2 章实训 B 与第 7–10、12、13 章用 CUDA。点击手推题和解答标题可双向跳转。',721,10.1,'C',gray,17)
+    rect(L,700,B,33,lite)
+    txt(L+10,721,'论文附录　·　专题阅读与中文节译',11.3,'B',teal)
+    txt(R-12,721,f'{reading_start}–{reading_end}',10.8,'D',teal,'r')
+    c.linkRect('',f'p{reading_start}',(L,H-733,R,H-700),relative=0,thickness=0)
+    para('文献编号对应书末来源。论文原表、本书实测和课程目标分别标注。手推题与答案可以双向跳转。点击左上角书名返回目录。',742,9.8,'C',gray,15)
     c.linkRect('',f'p{key}',(L+306,H-695,R-40,H-655),relative=0,thickness=0)
     c.linkRect('','p3',(L,H-120,R,H-96),relative=0,thickness=0)
     c.bookmarkPage('p2');c.addOutlineEntry('目录与周计划','p2');c.showPage()
 if __name__ == '__main__':
     pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
-    pages=expanded(pages)
+    pages=add_reader(expanded(pages))
     for i,p in enumerate(pages,3):
         for row in p[1:]:
             if row.startswith('!手推 '):

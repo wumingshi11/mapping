@@ -1,8 +1,8 @@
 # 三维重建 · 从激光几何到混合训练
 
-**[阅读研究生进阶版 PDF](output/pdf/三维重建_研究生进阶版.pdf)**　·　[五篇论文精读与中文译文](output/pdf/三维重建_五篇论文精读与中文译文.pdf)　·　[基础正文](src/course.txt)　·　[进阶推导与实验](src/seminar.txt)　·　[伴读正文](src/reader.txt)
+**[阅读教材 PDF](output/pdf/三维重建.pdf)**　·　[五篇论文精读与中文译文](output/pdf/三维重建_五篇论文精读与中文译文.pdf)　·　[基础正文](src/course.txt)　·　[专题推导与实验](src/seminar.txt)　·　[论文导读](src/readings.txt)　·　[伴读正文](src/reader.txt)
 
-这本中文教材面向有 SLAM 基础的读者。全书 164 页，13 章，配有公开数据集实训和 94 道手推题。点击题目可查看书末解答，再从解答返回原题。本次增加 50 页，在原有章节中补全公式推导、反例、实验与论文消融。论文原表、教学目标和本地实测值分开标注。
+这本中文教材面向有 SLAM 基础的读者。仓库中的教材共 195 页，13 章，配有公开数据集实训和 94 道手推题。点击题目可查看书末解答，再从解答返回原题。各章结合公式推导、反例、公开数据实验与论文消融。论文原表、教学目标和本地实测值分开标注。
 
 ## 怎样读
 
@@ -15,7 +15,9 @@
 | 81–102 | 网格、平面、SDF 和高斯如何分工，损失更新哪些变量？ | SuGaR、GOF、GS-SDF、GStex、混合训练 |
 | 103–118 | 哪些观测能约束轨迹，回环后地图怎样更新？ | FAST-LIO2、R3LIVE、FAST-LIVO2、MonoGS、Gaussian-LIC/LIC2、GS-LIVO |
 | 119–137 | 如何从一组照片预测相机和几何，再接入激光与高斯建图？ | DUSt3R、MASt3R、MASt3R-SLAM、VGGT、π³、VGGT-Ω、DA3、MapAnything、Pi3X |
-| 138–164 | 如何复算实验、核对原文、检查推导？ | 符号与文献、数据入口、手推参考答案 |
+| 138–146 | 在哪里查原文和复现实验？ | 符号、文献与公开数据 |
+| 147–177 | 主流方法各自解决了什么问题？ | 专题阅读、跨论文对读与中文节译 |
+| 178–195 | 如何检查推导？ | 94 道手推题参考答案 |
 
 已经熟悉 SLAM 和高斯可微渲染的读者，可以先读第 13 章。先推导 π³ 的排列等变性和共享尺度（123–127 页），再对照 VGGT-Ω 的注意力计算与评测（128–131 页）。做完换序实验后，回到第 12 章，判断网络输出适合做地图初值、位姿先验还是度量观测。
 
@@ -62,16 +64,24 @@ python output/pdf/view_order.py --model omega --images views --output omega.npz 
 
 本版已运行 CPU 样例和自检。GPU 模型推理与完整训练留作实训，论文表格中的数字来自原文。
 
+## 论文附录
+
+从目录进入第 147 页的阅读索引，各行可以点击。正文对应页的右下角可以跳到专题，专题页脚可返回阅读索引。
+
+- **第 148–161 页**按研究问题对读主流论文，覆盖多视图立体、体融合、Poisson 网格、神经距离场、三维与二维高斯、平面、混合训练、激光融合和前馈重建。
+- **第 155–156 页**重点比较 SuGaR、OMeGa 和 [Hybrid Mesh-Gaussian](https://arxiv.org/abs/2506.06988v1)。结合第 167–168 页的公式与实验解读，再回第 100 页分析缺少的消融组合。
+- **第 162–168 页**聚焦五篇建图与混合训练论文。**第 169–177 页**收录 Gaussian-SLAM 的非官方正文与附录节译。
+
+中文译文与独立导读分开标识。新增 [NeuS](https://arxiv.org/abs/2106.10689v3)、[3DGS](https://arxiv.org/abs/2308.04079v1)、[2DGS](https://arxiv.org/abs/2403.17888v3)、[GStex](https://arxiv.org/abs/2409.12954v3) 和 [π³](https://arxiv.org/abs/2507.13347v3) 的摘要节译，原作者、来源、节选及改动说明见对应页。上述译文依据原作 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可提供。
+
 ## 论文伴读与排版
 
 伴读前半册对读 Gaussian-SLAM、MonoGS、Gaussian-LIC、Gaussian-LIC2 和 Hybrid Mesh-Gaussian。第 9–17 页为 [Yugay 等，Gaussian-SLAM v2](https://arxiv.org/abs/2312.10070v2) 的非官方中文节译，压缩了部分段落、图表和附录，译文沿用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
 
-[教材排版程序](src/build_pdf.py) 和 [伴读排版程序](src/build_reader.py) 使用 Windows 字体目录中的微软雅黑、Cambria、Arial 和 Consolas。字体文件未随仓库分发。进阶正文按段首的底稿页码插入对应章节，书中目录和答案使用合并后的页码。新增数学公式由 Matplotlib 输出为矢量图形，公式源码见进阶正文。
+[教材排版程序](src/build_pdf.py) 和 [伴读排版程序](src/build_reader.py) 使用 Windows 字体目录中的微软雅黑、Cambria、Arial 和 Consolas。字体文件未随仓库分发。专题正文按段首的底稿页码插入对应章节，书中目录和答案使用合并后的页码。专题中的数学公式由 Matplotlib 输出为矢量图形，公式源码见专题正文。
 
 ```sh
 python -m pip install reportlab Pillow matplotlib
 python src/build_pdf.py
 python src/build_reader.py
 ```
-
-[存档版 PDF（79 页）](output/pdf/三维重建_从激光几何到混合训练.pdf) 供查阅旧页码。另有 [上版 PDF（114 页）](output/pdf/三维重建_研究生研习版.pdf)。当前正文和实训以进阶版为准。
