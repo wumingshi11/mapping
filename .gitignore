@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 /output/local/
+/output/pdf/三维重建.pdf
+/output/pdf/chair.so.cuda

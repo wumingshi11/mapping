@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 local_reader = __name__ == '__main__' and '--local' in sys.argv
 folder = ROOT / 'output' / ('local' if local_reader else 'pdf')
 folder.mkdir(exist_ok=True,parents=True)
-out=folder/'三维重建.pdf'
+out=folder/'三维重建与混合建图.pdf'
 for name,file,num in [('C','msyh.ttc',0),('B','msyhbd.ttc',0),('M','cambria.ttc',1),('A','arial.ttf',0),('D','arialbd.ttf',0),('K','consola.ttf',0)]:
     pm.registerFont(TTFont(name,'C:/Windows/Fonts/'+file,subfontIndex=num))
 W,H=A4
@@ -184,6 +184,109 @@ def charts(name,t,l,pt,u,v):
     else: raise KeyError(name)
 
 
+@lru_cache(None)
+def chair_panels():
+    from contextlib import redirect_stdout
+    from io import StringIO
+    sys.path.insert(0,str(ROOT/'output'/'pdf'))
+    import chair as a
+    import numpy as np
+    from PIL import Image
+    from reportlab.lib.utils import ImageReader
+    D,I,T=a.read(ROOT/'output'/'pdf'/'SampleRedwoodRGBDImages.zip')
+    with redirect_stdout(StringIO()):
+        model=a.make_model(D,I,T)
+        pred,tr,b,base,gt,occ=a.inspect_model(model,D,I,T,.65)
+    def panel(A):
+        return ImageReader(Image.fromarray(np.rint(255*np.clip(A,0,1)).astype('uint8')))
+    views=[]
+    for i in (0,1,2,4):
+        pt=a.move(a.q[197,520]*D[0,197,520],np.linalg.inv(T[i])@T[0])
+        x,y=a.uv(pt)
+        views.append((panel(I[i,177:217,490:550]),x-490+.5,y-177+.5))
+    return panel(I[0,90:330,200:640]),views,[panel(x) for x in (gt,base,pred,tr)]
+
+def chair_pic(name,t,l,pt,u,v):
+    def show(im,x,y,w,h):
+        c.drawImage(im,u+x,H-v-y-h,width=w,height=h)
+    def cross(x,y):
+        for col,sw in [(white,3),(teal,1.6)]:
+            l(x-6,y,x+6,y,col,sw);l(x,y-6,x,y+6,col,sw)
+    if name=='chairgap':
+        for y,d in [(19,'1.98 m'),(88,'1.68 m')]:
+            t(65,y+3,d,gray,'r');l(72,y,440,y,'#BED0D2',.5)
+        for j,z in enumerate([1.682,1.682,1.979,1.979,1.965,1.965,1.965,1.965]):
+            y=88-(z-1.68)*230;x=92+47*j
+            if j:l(xx,yy,x,y,red if j==2 else teal,1.6)
+            pt(x,y,2.9,teal);t(x,105,str(194+j),gray)
+            xx,yy=x,y
+        t(99,69,'扶手',navy);t(331,47,'背景墙',navy);t(199,66,'跨层误连',red)
+        return
+    full,views,comp=chair_panels()
+    if name=='chairscene':
+        show(full,26,0,198,108);cross(26+320.5*.45,107.5*.45)
+        im,x,y=views[0]
+        show(im,280,0,162,108);cross(280+2.7*x,2.7*y)
+        return
+    for j in range(4):
+        x0=1+120*j
+        if name=='chairviews':
+            im,x,y=views[j];show(im,x0,4,114,76);cross(x0+x*1.9,4+y*1.9)
+            label=['第 0 帧','第 1 帧','第 2 帧','第 4 帧'][j]
+        else:
+            show(comp[j],x0,1,114,84)
+            label=['留出观测','颜色均值','分层合成','透射率'][j]
+        t(x0+57,101,label,navy)
+
+def chapter_lessons(pages):
+    global main_number
+    blocks=read_pages(ROOT/'src'/'lessons.txt')
+    ordered=[];main_number={}
+    for i,p in enumerate(pages,3):
+        for part in blocks:
+            if int(part[0])==i:ordered.append(part[1:])
+        main_number[i]=len(ordered)+3
+        ordered.append(p)
+    assert len(ordered)==len(pages)+len(blocks)
+    # Rebuild the answer key in question order, keeping each solution together.
+    key={}
+    for p in pages:
+        if p[0].startswith('参考答案'):
+            for t in p[1:]:
+                if t.startswith('#'):
+                    label=t[1:].split('　')[0];key[label]=[]
+                key[label].append(t)
+    chapters=['相机观测','稠密重建','体融合','局部平面','网格','可微纹理','神经场','三维高斯','二维高斯','共享几何','混合训练','融合建图','前馈几何']
+    ordered=[q for q in ordered if not q[0].startswith('参考答案')]
+    answers=[];ns=[0]*13
+    for p in ordered:
+        for k,row in enumerate(p):
+            if not row.startswith('!手推 '): continue
+            head,question=row.split('|',1)
+            for old in re.findall(r'\d+\.\d+',head):
+                j=int(old.split('.')[0])-1;ns[j]+=1
+                new=str(j+1)+'.'+str(ns[j])
+                head=head.replace(old,new,1)
+                answers.append((j,new,['#'+new+key[old][0][1+len(old):]]+key[old][1:]))
+            p[k]=head+'|'+question
+    assert len(answers)==len(key)==94
+    i=0
+    while i<len(answers):
+        j,start,_=answers[i];rows=[]
+        # Keep answer groups within one chapter.
+        stop=i
+        while stop<len(answers) and answers[stop][0]==j: stop+=1
+        while i<stop:
+            start=answers[i][1];rows=[]
+            count=0
+            size=math.ceil((stop-i)/math.ceil((stop-i)/5))
+            while i<stop:
+                trial=rows+answers[i][2]
+                if rows and (body(trial,.965)>758 or count>=size):break
+                rows=trial;count+=1;i+=1
+            ordered.append([f'参考答案 / 第 {j+1} 章|{chapters[j]}　·　{start}–{answers[i-1][1]}|题号依正文出现顺序排列。点击小标题可以回到对应题目。']+rows)
+    return ordered
+
 def pic(name,y):
     rect(L,y,B,132,paper);u=L+12;v=y+12
     def t(x,h,z,col=ink,a='m',s=9):txt(u+x,v+h,z,s,'C',col,a)
@@ -191,6 +294,7 @@ def pic(name,y):
     def pt(x,h,r=2.5,col=red):dot(u+x,v+h,r,col)
     def ar(x,h,z,k,col=teal):arrow(u+x,v+h,u+z,v+k,col)
     def e(x,h,a,b,q=0,col=teal,op=.44):ell(u+x,v+h,a,b,q,col,op)
+    if name.startswith('chair'):return chair_pic(name,t,l,pt,u,v)
     if name in {'schur','logit','wallrun','texrun','flip'}:
         return charts(name,t,l,pt,u,v)
     if name=='flow':
@@ -423,6 +527,14 @@ def body(lines,factor,draw=False):
             if draw:
                 rect(L,y,B,34*g,lite);txt(W/2,y+22*g,z,14.6*g,'M',navy,'m',B-16)
             y+=42*g
+        elif a=='^':
+            key,sw,desc=z.split('|')
+            from PIL import Image
+            im=folder/('ijcai-fig'+key+'.png')
+            with Image.open(im) as fig:ratio=fig.height/fig.width
+            w=min(B,float(sw)*g);h=w*ratio
+            if draw:c.drawImage(str(im),(W-w)/2,H-y-h,w,h)
+            y=para(desc,y+h+6,9.4,'C',gray,15.0,draw=draw)+8
         elif a=='@':
             name,desc=z.split('|')
             if draw:pic(name,y)
@@ -470,13 +582,20 @@ def add_reader(pages):
     thematic=read_pages(Path(__file__).with_name('readings.txt'))
     companion=read_pages(Path(__file__).with_name('reader.txt'))
     assert len(thematic)==14 and len(companion)==16
-    selected=read_pages(folder/'selected.txt') if local_reader else []
-    if local_reader:assert len(selected)==14
-    for block in companion+selected:
+    def fix_page(m):
+        return re.sub(r'\d+',lambda t:str(main_number[int(t[0])]),m[0])
+    for a in thematic:
+        for j,row in enumerate(a):
+            a[j]=re.sub(r'(?<![\d–、])\d+(?:[–、]\d+)* *页',fix_page,row)
+    methods=read_pages(ROOT/'src'/'methods_zh.txt')
+    selected=read_pages(folder/'selected.txt')[:11]+read_pages(folder/'mesh_zh.txt') if local_reader else []
+    if local_reader:assert len(selected)==24
+    for block in companion+methods+selected:
         ident,header=block[0].split(' / ',1)
         group='论文对读' if ident.isdigit() else '中文节译'
+        if ident.startswith('E'):header='会议正文中译　'+header
         block[0]=group+' / '+ident+'　'+header
-    book=[['阅读索引 / 论文附录|专题阅读与中文节译|']]+thematic+companion+selected
+    book=[['阅读索引 / 论文附录|专题阅读与中文节译|']]+thematic+companion+methods+selected
     reading_end=reading_start+len(book)-1
     # Offsets from the appendix cover, with one cover shared across both builds.
     reading_index=[
@@ -488,17 +607,20 @@ def add_reader(pages):
         (15,19,'五篇对读　跟踪与建图','Gaussian-SLAM · MonoGS · Gaussian-LIC / LIC2'),
         (20,21,'五篇对读　混合渲染','联合优化、透射率掩码与消融'),
         (22,30,'A　Gaussian-SLAM','子图、跟踪、建图和实验　·　正文与附录节译')]
+    reading_index.extend([(31,33,'方法中译　几何与高斯','NeuS §3.2、3DGS §5.2、2DGS §4.1–4.2 节选'),(34,35,'方法中译　纹理与点图','GStex §3.2、π³ §3.1–3.2 节选')])
     if local_reader:
         reading_index.extend([
-            (31,33,'B　MonoGS','位姿雅可比、共视窗口与地图优化'),
-            (34,36,'C　Gaussian-LIC','连续时间里程计与在线高斯地图'),
-            (37,41,'D　Gaussian-LIC2','相机因子、深度补全与几何监督'),
-            (42,44,'E　Hybrid Mesh-Gaussian','网格与高斯混合表示　·　方法与实验节译')])
+            (36,38,'B　MonoGS','位姿雅可比、共视窗口与地图优化'),
+            (39,41,'C　Gaussian-LIC','连续时间里程计与在线高斯地图'),
+            (42,46,'D　Gaussian-LIC2','相机因子、深度补全与几何监督'),
+            (47,59,'E　Hybrid Mesh-Gaussian','会议正文中译　·　图 1–5 与表 1–5')])
     assert reading_start+reading_index[-1][1]==reading_end
     reading_links={11:1,21:2,36:3,49:4,57:5,70:6,79:7,81:8,83:10,89:9,90:9,100:20,
                    103:11,104:22,105:16,109:17,119:12,123:13,128:14}
     if local_reader:
-        reading_links.update({91:42,96:43,97:44,104:31,105:34,109:37})
+        reading_links.update({90:53,91:54,96:54,97:55,98:58,100:58,104:36,105:39,109:42})
+    reading_links.update({51:31,64:32,71:33,89:34,123:35})
+    reading_links={main_number[k]:v for k,v in reading_links.items()}
     return pages[:first_answer]+book+pages[first_answer:]
 
 
@@ -507,13 +629,13 @@ def reading_cover(n):
     c.addOutlineEntry('论文附录　阅读索引','p'+str(n),level=0)
     frame(n,'论文附录  /  阅读索引')
     c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
-    txt(L,84,'专题阅读与中文节译',24,'B',navy)
+    txt(L,84,'论文阅读与中文译文',24,'B',navy)
     txt(L,109,'点击下方各行进入专题。页脚可返回本索引，正文中的对应章节也有直达入口。',10.6,'C',teal)
     y=130
-    step=36 if local_reader else 47
+    step=31 if local_reader else 40
     for j,(a,b,topic,detail) in enumerate(reading_index):
         start=reading_start+a
-        accent=a in (8,42)
+        accent=a in (8,47)
         rect(L,y,B,step-1,('#FAEEE2' if accent else paper if not j%2 else lite))
         txt(L+9,y+step*.61,topic,10.3,'B',red if accent else navy,maxw=146)
         txt(L+164,y+step*.61,detail,9.3,'C',ink,maxw=B-230)
@@ -522,15 +644,15 @@ def reading_cover(n):
         y+=step
     y+=20
     txt(L,y,'译文范围与出处',12.4,'B',navy)
-    y=para('专题中的 NeuS、3DGS、2DGS、GStex 和 π³ 各含摘要节译。A 组为 Gaussian-SLAM 正文和附录节译。以上六篇依原文 CC BY 4.0 许可翻译和节选，署名、版本和原文链接列在对应页。',y+10,10.4,'C',ink,16.8)
+    y=para('专题中的 NeuS、3DGS、2DGS、GStex 和 π³ 除摘要节译外，另收入这五篇的方法段中译。A 组为 Gaussian-SLAM 正文和附录节译。以上六篇依原文 CC BY 4.0 许可翻译和节选，署名、版本和原文链接列在对应页。',y+10,10.4,'C',ink,16.8)
     y+=7
     label='CC BY 4.0　许可与署名说明'
     txt(L,y+12,label,10,'B',teal)
     c.linkURL('https://creativecommons.org/licenses/by/4.0/',(L,H-y-16,L+220,H-y+1),relative=0,thickness=0)
     y+=25
     if local_reader:
-        y=para('B 至 E 组依据本地论文节译，供个人研习。保留主要方法和实验选段，部分图表与相关工作省略。上述六篇的许可不延伸至 B 至 E 组。',y,10.4,'C',ink,16.8)+5
-    y=para('“中文导读”“译注”和阅读练习为教材编写内容。译文中的“我们”指原论文作者。论文的式号、图号和实验数值按各篇原文理解。所有译文均为非官方节译。',y,10.4,'C',gray,16.8)
+        y=para('B 至 D 组为方法和实验节译。E 组译自本地 IJCAI 会议版，含摘要、正文、图表和致谢，书目从略。B 至 E 仅用于个人研习。',y,10.4,'C',ink,16.8)+5
+    y=para('“中文导读”“译注”和阅读练习为教材编写内容。译文中的“我们”指原论文作者。论文的式号、图号和实验数值按各篇原文理解。各篇中文版本均为非官方译文。',y,10.4,'C',gray,16.8)
     assert y<780,y
 
 
@@ -539,7 +661,7 @@ def makepage(n,a):
     if home_page=='p2' and n==reading_start:
         reading_cover(n)
         return
-    frame(n,sec)
+    frame(n,sec.replace('中文节译 / E','中文译文 / E'))
     if home_page=='p2':
         def reading_button(text,number):
             txt(R-43,813,text,9,'B',teal,'r')
@@ -547,11 +669,11 @@ def makepage(n,a):
         if reading_start<n<=reading_end:
             reading_button('返回论文索引  /  '+str(reading_start),reading_start)
             if local_reader and n in (reading_start+8,reading_start+9,reading_start+20,reading_start+21):
-                txt(L+204,813,'混合论文节译',9,'B',red)
-                c.linkRect('',f'p{reading_start+42}',(L+198,H-824,L+278,H-796),relative=0,thickness=0)
+                txt(L+204,813,'混合论文中译',9,'B',red)
+                c.linkRect('',f'p{reading_start+47}',(L+198,H-824,L+278,H-796),relative=0,thickness=0)
         elif n in reading_links:
             ix=reading_start+reading_links[n]
-            reading_button(('Mesh + GS 节译' if reading_links[n] in (42,43,44) else '论文附录')+'  /  '+str(ix),ix)
+            reading_button(('Mesh + GS 译文' if reading_links[n]>=47 else '方法中译' if 31<=reading_links[n]<=35 else '论文附录')+'  /  '+str(ix),ix)
     c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
     c.bookmarkPage('p'+str(n))
     group=sec.split(' / ')[0]
@@ -561,8 +683,8 @@ def makepage(n,a):
         c.addOutlineEntry(group+('  '+titles[int(group)-1] if group.isdigit() else ''),'p'+str(n),level=0)
     if group=='中文节译':
         tag=sec.split(' / ')[1].split('　')[0]
-        name=dict(A='Gaussian-SLAM',B='MonoGS',C='Gaussian-LIC',D='Gaussian-LIC2',E='Hybrid Mesh-Gaussian')[tag[0]]
-        if tag.endswith('1'):c.addOutlineEntry(name,'p'+str(n),level=1)
+        name=dict(A='Gaussian-SLAM',B='MonoGS',C='Gaussian-LIC',D='Gaussian-LIC2',E='Hybrid Mesh-Gaussian',F='NeuS',G='3DGS',H='2DGS',I='GStex',J='π³')[tag[0]]
+        if tag[1:]=='1':c.addOutlineEntry(name,'p'+str(n),level=1)
         c.addOutlineEntry(tag+'  '+title,'p'+str(n),level=2)
     else:c.addOutlineEntry(title,'p'+str(n),level=int(home_page=='p2'))
     txt(L,83,title,23,'B',navy,maxw=B);txt(L,108,sub,10.5,'C',teal,maxw=B)
@@ -570,6 +692,7 @@ def makepage(n,a):
     while body(lines,scale)>769 and scale>.805:scale-=.005
     y=body(lines,scale,True)
     print(n,round(scale,3),round(y))
+    if scale<.89 or y<460: print('density',n,round(scale,3),round(y),title)
     if y>775:raise ValueError(('OVER',n,y,title))
 
 def expanded(pages):
@@ -585,10 +708,10 @@ def expanded(pages):
 
 
 def toc(pages):
-    frame(2,'目录  /  春季研习计划')
+    frame(2,'目录  /  春季研习')
     txt(L,88,'从一条射线到一张有尺度的地图',22,'B',navy)
-    txt(L,113,'第 3–4 页给出技术脉络和贯穿全书的五帧实验。有 SLAM 经验可从第 8、11 或 13 章切入。',10.3,'C',gray)
-    items=[('相机与观测', '射线、时间与标定', 'Redwood  ·  重投影'), ('稠密重建', '双目、SGM、SfM 与 MVS', 'Middlebury 与 COLMAP'), ('体融合', 'TSDF、提面与 KinectFusion', 'Redwood  ·  四帧融合'), ('局部平面', 'PCA、NDT 与有限支持域', 'Redwood  ·  平面拟合'), ('Mesh', '剖分、拓扑与 Poisson', 'Redwood  ·  网格断边'), ('可微纹理', 'UV、光栅化与曝光', 'Redwood  ·  梯度核对'), ('神经场', 'NeRF、神经 SDF 与 NeuS', 'LLFF Fern  ·  辐射场'), ('3DGS', '投影、合成、增密与剪枝', 'DTU  ·  留出视角'), ('2DGS', '盘面求交、法向与几何消融', 'DTU  ·  提面与测距'), ('几何约束', 'SuGaR、OMeGa 与 GS-SDF', 'Replica  ·  插值与外推'), ('混合训练', '像素合成与联合优化', 'Redwood  ·  遮挡分层'), ('融合建图', 'LIC2、回环与 Lightning-LM', 'Retail_Street  ·  图集对照'), ('前馈几何','VGGT、π³ 与 VGGT-Ω','DTU  ·  换序与初值')]
+    txt(L,113,'第 3–4 页介绍发展脉络与实验。每章从一个具体问题开始，末尾用公开数据检验。',10.3,'C',gray)
+    items=[('相机观测', '一个点如何投到下一帧', 'Redwood  ·  重投影'), ('稠密重建', '从多张照片找出可信深度', 'Middlebury 与 COLMAP'), ('体融合', '把重复测距融合成同一表面', 'Redwood  ·  四帧融合'), ('局部平面', '一面墙能约束哪些运动', 'Redwood  ·  平面拟合'), ('网格', '哪些点之间应该连成面', 'Redwood  ·  网格断边'), ('可微纹理', '怎样把多幅照片写回同一张贴图', 'Redwood  ·  梯度核对'), ('神经场', '用颜色找出表面需要什么条件', 'LLFF Fern  ·  辐射场'), ('3DGS', '怎样用椭球预测新视角', 'DTU  ·  留出视角'), ('2DGS', '怎样从局部盘恢复可测量的表面', 'DTU  ·  提面与测距'), ('共享几何', '多个高斯怎样服从同一曲面', 'Replica  ·  插值与外推'), ('混合训练', '如何分开前景与网格纹理', 'Redwood  ·  CPU 与 CUDA'), ('融合建图', '地图何时能帮助定位', 'Retail_Street  ·  图集对照'), ('前馈几何','怎样验证网络给出的几何初值','DTU  ·  换序与初值')]
     key=min(solutions.values())
     for j,(a,b,d) in enumerate(items+[('附录','符号、文献与公开数据入口',f'手推题答案见第 {key}–{len(pages)+2} 页')]):
         ix=next(i+3 for i,p in enumerate(pages) if p[0].startswith('%02d '%(j+1) if j<13 else '附录'))
@@ -598,16 +721,16 @@ def toc(pages):
         txt(L+119,y+26,b,10.1,'C',ink);txt(L+317,y+26,d,9.5,'C',gray);txt(R-12,y+26,'%02d'%ix,10,'D',teal,'r')
         c.linkRect('',f'p{ix}',(L,H-y-40,(L+304 if j==13 else R),H-y),relative=0,thickness=0)
     rect(L,700,B,33,lite)
-    txt(L+10,721,'论文附录　·　专题阅读与中文节译',11.3,'B',teal)
+    txt(L+10,721,'论文附录　·　专题阅读与中文译文',11.3,'B',teal)
     txt(R-12,721,f'{reading_start}–{reading_end}',10.8,'D',teal,'r')
     c.linkRect('',f'p{reading_start}',(L,H-733,R,H-700),relative=0,thickness=0)
     para('文献编号对应书末来源。论文原表、本书实测和课程目标分别标注。手推题与答案可以双向跳转。点击左上角书名返回目录。',742,9.8,'C',gray,15)
     c.linkRect('',f'p{key}',(L+306,H-695,R-40,H-655),relative=0,thickness=0)
     c.linkRect('','p3',(L,H-120,R,H-96),relative=0,thickness=0)
-    c.bookmarkPage('p2');c.addOutlineEntry('目录与周计划','p2');c.showPage()
+    c.bookmarkPage('p2');c.addOutlineEntry('目录与实训','p2');c.showPage()
 if __name__ == '__main__':
     pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
-    pages=add_reader(expanded(pages))
+    pages=add_reader(chapter_lessons(expanded(pages)))
     for i,p in enumerate(pages,3):
         for row in p[1:]:
             if row.startswith('!手推 '):
