@@ -10,7 +10,7 @@ from functools import lru_cache
 ROOT = Path(__file__).resolve().parents[1]
 folder = ROOT / 'output' / 'pdf'
 folder.mkdir(exist_ok=True,parents=True)
-out=folder/'三维重建_研究生研习版.pdf'
+out=folder/'三维重建_研究生进阶版.pdf'
 for name,file,num in [('C','msyh.ttc',0),('B','msyhbd.ttc',0),('M','cambria.ttc',1),('A','arial.ttf',0),('D','arialbd.ttf',0),('K','consola.ttf',0)]:
     pm.registerFont(TTFont(name,'C:/Windows/Fonts/'+file,subfontIndex=num))
 W,H=A4
@@ -19,7 +19,7 @@ home_page = 'p2'
 questions={};solutions={}
 if __name__ == '__main__':
     c=Canvas(str(out),pagesize=A4,pageCompression=1)
-    c.setTitle('三维重建 | 从激光几何到混合训练 · 研究生研习版')
+    c.setTitle('三维重建 | 从激光几何到混合训练 · 研究生进阶版')
     c.setAuthor('三维重建 · 春季研习教材')
 
 navy='#112C41'; ink='#203847';gray='#496572';lite='#EAF2F3';paper='#F4F8F8'; teal='#00776E';red='#B94E2E'; gold='#FFB16B';blue='#295E99';white='#FFFFFF';muted='#96B2BB';mint='#5CE3C5'
@@ -81,6 +81,108 @@ def arrow(x,y,x1,y1,col=teal,sw=1.4):
 def ground(x,y,cols=7,rows=4):
     for i in range(cols+1):line(x+16*i,y,x+16*i+9*rows,y-10*rows,teal,.75)
     for j in range(rows+1):line(x+9*j,y-j*10,x+9*j+cols*16,y-j*10,teal,.75)
+
+@lru_cache(None)
+def equation(expression):
+    # Render math with the vector paths of STIX via Matplotlib. No external TeX.
+    import matplotlib as mpl
+    from matplotlib.textpath import TextPath
+    from matplotlib.font_manager import FontProperties
+    with mpl.rc_context({'mathtext.fontset':'stix'}):
+        p=TextPath((0,0),'$'+expression+'$',size=15,prop=FontProperties(family='STIXGeneral'),usetex=False)
+    return p, p.get_extents()
+
+def mathblock(expr,y,g,draw):
+    p,box=equation(expr)
+    k=min(g,(B-22)/box.width)
+    h=max(35*g,box.height*k+17*g)
+    if draw:
+        if k < .74:print('tiny formula',c.getPageNumber(),round(k,2))
+        rect(L,y,B,h,lite)
+        c.saveState()
+        c.translate(W/2-k*(box.x0+box.x1)/2,H-y-h/2-k*(box.y0+box.y1)/2)
+        c.scale(k,k)
+        path=c.beginPath()
+        x=z=0
+        for a,cmd in p.iter_segments(curves=True,simplify=False):
+            if cmd==1:path.moveTo(*a)
+            if cmd==2:path.lineTo(*a)
+            if cmd==3:
+                m,n,r,t=a
+                path.curveTo((x+2*m)/3,(z+2*n)/3,(r+2*m)/3,(t+2*n)/3,r,t)
+            if cmd==4:path.curveTo(*a)
+            if cmd==79:path.close()
+            if len(a): x,z=a[-2:]
+        c.setFillColor(HexColor(navy))
+        c.drawPath(path,fill=1,stroke=0,fillMode=1)
+        c.restoreState()
+    return y+h+8*g
+
+@lru_cache(None)
+def results():
+    import json
+    return json.loads(Path(__file__).with_name('results.json').read_text(encoding='utf8'))
+
+def charts(name,t,l,pt,u,v):
+    if name=='schur':
+        rows=[[1,0,0,1,0],[1,1,1,0,0],[0,1,0,1,1],[0,0,1,0,1]]
+        # No point is shared by camera 1 and camera 4.
+        for s in range(2):
+            xx=40+265*s
+            for j in range(5-s):
+                t(xx+30*j+13,7,('相机' if s else '点')+str(j+1),gray,s=8)
+                for i in range(4):
+                    if j==0:t(xx-20,25+18*i,'相机'+str(i+1),gray,s=8.4)
+                    hit=rows[i][j] if not s else sum(a*b for a,b in zip(rows[i],rows[j]))
+                    rect(u+xx+30*j,v+12+18*i,27,16, (teal if i==j else blue) if s and hit else '#E0E9EF')
+                    if hit and not s:pt(xx+13+30*j,20+18*i,3.7,teal)
+            t(xx+63,103,['原始观测','约化后的相机块'][s],navy)
+        t(235,48,'消去路标',teal);l(207,56,263,56,teal,1.4);l(257,52,263,56,teal);l(257,60,263,56,teal)
+        return
+    def panel(x,title,xs,ys,top,labels):
+        t(x+102,7,title,navy,s=9)
+        for j,m in enumerate([0,top/2,top]):
+            yy=84-j*31.5
+            t(x-5,yy+3,'%g'%m,gray,'r',8)
+            l(x,yy,x+193,yy,'#C2D4DD',.65)
+        for k,values in enumerate(ys):
+            color=[teal,red,blue][k]
+            pos=[(x+193*(s-xs[0])/(xs[-1]-xs[0]),84-63*a/top) for s,a in zip(xs,values)]
+            for a,b in zip(pos,pos[1:]):l(*a,*b,color,1.6)
+            if len(xs)<22:
+                for a,b in pos:pt(a,b,1.5,color)
+        for j,label in labels:t(x+193*j,98,label,gray,s=8.5)
+    if name=='wallrun':
+        r=results()
+        for j in (0,1):
+            panel(24+241*j,['点到面残差中位数 / mm','相对日志的平移差 / mm'][j],list(range(13)),
+                  [[a[2+j] for a in r[k]] for k in ('robust','wall')],[14,32][j],[(0,'0'),(.5,'第 6 步'),(1,'12')])
+    elif name=='texrun':
+        r=results()['profile']['rows']
+        for j in (0,1):
+            panel(24+241*j,['训练区灰度 RMSE','拟合纹理后的灰度 RMSE'][j],[a[0] for a in r],
+                  [[a[k] for a in r] for k in ([1,3] if j==0 else [1,2])],[5,4][j],[(0,'−4'),(.5,'偏移 0 px'),(1,'4')])
+    elif name=='logit':
+        xs=[(j-100)/100 for j in range(201)]
+        for j in (0,1):
+            ys=[]
+            for a in (1,.25):
+                F=[1/(1+exp(12*a*x)) for x in xs]
+                ys.append(F if not j else [12*a*f*(1-f) for f in F])
+            panel(24+241*j,['穿过表面时的 Φ','每米终止概率密度'][j],xs,ys,[1,3][j],[(0,'−1'),(.5,'零点'),(1,'+1 m')])
+    elif name=='flip':
+        xs=[.01*i-1 for i in range(201)]
+        ys=[[.648 if x<0 else .168 for x in xs],[.168+.48/(1+exp(x/.13)) for x in xs]]
+        panel(24,'像素红色分量',xs,ys,1,[(0,'−1'),(.5,'深度差 0'),(1,'1')])
+        for j,(title,a,b) in enumerate([('红在前',red,blue),('蓝在前',blue,red)]):
+            x=301+j*103
+            t(x,10,title,navy)
+            rect(u+x-32,v+24,64,13,a);rect(u+x-32,v+48,64,13,b)
+            t(x,83,['红 0.648','红 0.168'][j],red)
+            t(x,99,['蓝 0.168','蓝 0.648'][j],blue)
+    else: raise KeyError(name)
+
+
 def pic(name,y):
     rect(L,y,B,132,paper);u=L+12;v=y+12
     def t(x,h,z,col=ink,a='m',s=9):txt(u+x,v+h,z,s,'C',col,a)
@@ -88,6 +190,8 @@ def pic(name,y):
     def pt(x,h,r=2.5,col=red):dot(u+x,v+h,r,col)
     def ar(x,h,z,k,col=teal):arrow(u+x,v+h,u+z,v+k,col)
     def e(x,h,a,b,q=0,col=teal,op=.44):ell(u+x,v+h,a,b,q,col,op)
+    if name in {'schur','logit','wallrun','texrun','flip'}:
+        return charts(name,t,l,pt,u,v)
     if name=='flow':
         for x,labels in [(6,['双目 / 多视图','RGB-D / 激光']),(167,['相机与深度','体融合与网格']),(329,['NeRF / GS','几何约束与混合'])]:
             for i,label in enumerate(labels):
@@ -262,10 +366,10 @@ def pic(name,y):
             t(o+105,103,['两视角分别查询','取最小值，阈值 0.5'][i],navy)
 def cover():
     rect(0,0,W,H,navy)
-    txt(L,62,'SPRING  /  13 CHAPTERS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
+    txt(L,62,'GRADUATE COURSE    /    13 CHAPTERS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
     txt(L-3,176,'三维重建',57,'B',white)
     txt(L,231,'从激光几何到混合训练',27,'C',white)
-    txt(L,272,'MVS    /    Mesh    /    SDF    /    NeRF    /    3DGS    /    2DGS    /    Hybrid',13,'A',mint)
+    txt(L,272,'MVS    /    Mesh    /    SDF    /    3DGS    /    2DGS    /    Hybrid    /    Feed-forward',13,'A',mint)
     rng=random.Random(7)
     def pt(i,j):
         x=26+12.3*i+5*j
@@ -282,7 +386,7 @@ def cover():
             else:
                 ell(x,y,10+rng.random()*4,4+rng.random()*2,12+13*cos(j/5),gold if i>28 else '#88DCD0',.23+rng.random()*.58)
     line(L,737,R,737,'#496070',.6)
-    txt(L,771,'研究生研习版    /    SLAM 与三维视觉',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
+    txt(L,771,'研究生进阶版    /    SLAM 与三维视觉',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
     c.bookmarkPage('p1');c.addOutlineEntry('三维重建','p1');c.showPage()
 def frame(n,section):
     txt(L,35,'三维重建',10,'B',navy);txt(L+60,35,running_title,9,'C',gray);txt(R,35,section,9,'B',teal,'r')
@@ -312,6 +416,8 @@ def body(lines,factor,draw=False):
                 c.linkRect('','p'+str(questions[tag]),(L,H-y-21,R,H-y+2),relative=0,thickness=0)
                 txt(R-4,y+14*g,'回到第 '+str(questions[tag])+' 页',8.8,'C',teal,'r')
             y+=24*g
+        elif a=='$':
+            y=mathblock(z,y,g,draw)
         elif a=='=':
             if draw:
                 rect(L,y,B,34*g,lite);txt(W/2,y+22*g,z,14.6*g,'M',navy,'m',B-16)
@@ -355,17 +461,36 @@ def makepage(n,a):
     header,*lines=a;sec,title,sub=header.split('|')
     frame(n,sec)
     c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
-    c.bookmarkPage('p'+str(n));c.addOutlineEntry(sec.split(' / ')[0]+'  '+title,'p'+str(n),level=0)
+    c.bookmarkPage('p'+str(n))
+    group=sec.split(' / ')[0]
+    if home_page=='p2' and group!=getattr(makepage,'last',None):
+        makepage.last=group
+        titles=['观测与不确定性','稠密重建与束调整','体融合','平面配准','网格与拓扑','可微纹理','辐射场与 SDF','三维高斯','表面高斯','混合几何','联合训练','融合 SLAM','前馈重建']
+        c.addOutlineEntry(group+('  '+titles[int(group)-1] if group.isdigit() else ''),'p'+str(n),level=0)
+    c.addOutlineEntry(title,'p'+str(n),level=int(home_page=='p2'))
     txt(L,83,title,23,'B',navy,maxw=B);txt(L,108,sub,10.5,'C',teal,maxw=B)
     scale=1.09
     while body(lines,scale)>769 and scale>.805:scale-=.005
     y=body(lines,scale,True)
     print(n,round(scale,3),round(y))
-    if y>775:print('OVER',n)
+    if y>775:raise ValueError(('OVER',n,y,title))
+
+def expanded(pages):
+    supplemental=Path(__file__).with_name('seminar.txt').read_text(encoding='utf8')
+    after={}
+    for s in supplemental.split('%%'):
+        a=[l.strip() for l in s.splitlines() if l.strip()]
+        if not a:continue
+        anchor=int(a.pop(0))
+        assert 3<=anchor<=len(pages)+2
+        after.setdefault(anchor,[]).append(a)
+    return [q for n,p in enumerate(pages,3) for q in [p]+after.get(n,[])]
+
+
 def toc(pages):
     frame(2,'目录  /  春季研习计划')
     txt(L,88,'从一条射线到一张有尺度的地图',22,'B',navy)
-    txt(L,113,'先看第 3 页技术脉络。第 13 章可以接在第 2 章后先读。每章先推导再实训，GPU 机时另计。',10.3,'C',gray)
+    txt(L,113,'第 3–4 页给出技术脉络和贯穿全书的五帧实验。有 SLAM 经验可从第 8、11 或 13 章切入。',10.3,'C',gray)
     items=[('相机与观测', '射线、时间与标定', 'Redwood  ·  重投影'), ('稠密重建', '双目、SGM、SfM 与 MVS', 'Middlebury 与 COLMAP'), ('体融合', 'TSDF、提面与 KinectFusion', 'Redwood  ·  四帧融合'), ('局部平面', 'PCA、NDT 与有限支持域', 'Redwood  ·  平面拟合'), ('Mesh', '剖分、拓扑与 Poisson', 'Redwood  ·  网格断边'), ('可微纹理', 'UV、光栅化与曝光', 'Redwood  ·  梯度核对'), ('神经场', 'NeRF、神经 SDF 与 NeuS', 'LLFF Fern  ·  辐射场'), ('3DGS', '投影、合成、增密与剪枝', 'DTU  ·  留出视角'), ('2DGS', '盘面求交、法向与几何消融', 'DTU  ·  提面与测距'), ('几何约束', 'SuGaR、OMeGa 与 GS-SDF', 'Replica  ·  插值与外推'), ('混合训练', '像素合成与联合优化', 'Redwood  ·  遮挡分层'), ('融合建图', 'LIC2、回环与 Lightning-LM', 'Retail_Street  ·  图集对照'), ('前馈几何','VGGT、π³ 与 VGGT-Ω','DTU  ·  换序与初值')]
     key=min(solutions.values())
     for j,(a,b,d) in enumerate(items+[('附录','符号、文献与公开数据入口',f'手推题答案见第 {key}–{len(pages)+2} 页')]):
@@ -381,12 +506,14 @@ def toc(pages):
     c.bookmarkPage('p2');c.addOutlineEntry('目录与周计划','p2');c.showPage()
 if __name__ == '__main__':
     pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
+    pages=expanded(pages)
     for i,p in enumerate(pages,3):
         for row in p[1:]:
             if row.startswith('!手推 '):
                 for num in re.findall(r'[0-9]+[.][0-9]+',row.split('|')[0]):questions[num]=i
             if row.startswith('#') and p[0].startswith('参考答案'):solutions[row[1:].split('　')[0]]=i
-    assert set(questions)==set(solutions) and len(questions)==65,(questions,solutions)
+    assert set(questions)==set(solutions) and len(questions)==94,(questions.keys() ^ solutions.keys(),len(questions))
     cover();toc(pages)
     for j,a in enumerate(pages):makepage(j+3,a);c.showPage()
+    assert not missing,missing
     c.save();print('missing',missing,'pages',len(pages)+2)
