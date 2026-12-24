@@ -1,0 +1,347 @@
+from pathlib import Path
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.colors import HexColor,Color
+from reportlab.pdfbase import pdfmetrics as pm
+from reportlab.pdfbase.ttfonts import TTFont
+import math, random, re
+from math import sin,cos,pi,exp,sqrt
+from functools import lru_cache
+ROOT = Path(__file__).resolve().parents[1]
+folder = ROOT / 'output' / 'pdf'
+folder.mkdir(exist_ok=True,parents=True)
+out=folder/'三维重建_从激光几何到混合训练.pdf'
+for name,file,num in [('C','msyh.ttc',0),('B','msyhbd.ttc',0),('M','cambria.ttc',1),('A','arial.ttf',0),('D','arialbd.ttf',0),('K','consola.ttf',0)]:
+    pm.registerFont(TTFont(name,'C:/Windows/Fonts/'+file,subfontIndex=num))
+W,H=A4
+c=Canvas(str(out),pagesize=A4,pageCompression=1)
+c.setTitle('三维重建 | 从激光几何到混合训练')
+c.setAuthor('三维重建 · 春季研习教材')
+
+navy='#112C41'; ink='#203847';gray='#496572';lite='#EAF2F3';paper='#F4F8F8'; teal='#00776E';red='#B94E2E'; gold='#FFB16B';blue='#295E99';white='#FFFFFF';muted='#96B2BB';mint='#5CE3C5'
+L=47;R=W-L;B=R-L
+missing=set()
+def rect(x,y,w,h,col):
+    c.setFillColor(HexColor(col));c.rect(x,H-y-h,w,h,fill=1,stroke=0)
+def line(x,y,a,b,col=gray,w=1,dash=None):
+    c.setStrokeColor(HexColor(col));c.setLineWidth(w);c.setDash(dash or []);c.line(x,H-y,a,H-b);c.setDash([])
+def poly(pts,col,stroke=None,sw=.6):
+    p=c.beginPath();p.moveTo(pts[0][0],H-pts[0][1])
+    for x,y in pts[1:]:p.lineTo(x,H-y)
+    p.close();c.setFillColor(HexColor(col));c.setStrokeColor(HexColor(stroke or col));c.setLineWidth(sw);c.drawPath(p,fill=1,stroke=bool(stroke))
+def dot(x,y,r=2,col=red):
+    c.setFillColor(HexColor(col));c.circle(x,H-y,r,stroke=0,fill=1)
+def ell(x,y,rx,ry,angle=0,col=teal,alpha=.45):
+    c.saveState();c.translate(x,H-y);c.rotate(angle)
+    c.setFillAlpha(alpha);c.setFillColor(HexColor(col));c.ellipse(-rx,-ry,rx,ry,fill=1,stroke=0);c.restoreState()
+@lru_cache(None)
+def ft(ch,f):
+    for g in [f,'M','C']:
+        if ord(ch) in pm.getFont(g).face.charWidths:return g
+    missing.add(ch);return 'C'
+@lru_cache(None)
+def wd(ch,f,s):return pm.stringWidth(ch,ft(ch,f),s)
+def width(t,f,s):return sum(wd(a,f,s) for a in t)
+def txt(x,y,t,s=10,f='C',col=ink,align='l',maxw=2000):
+    t=str(t);w=width(t,f,s)
+    if w>maxw:s*=maxw/w;w=maxw
+    if s<7.8: print('small',c.getPageNumber(),round(s,1),t[:40])
+    x-=w*dict(l=0,m=.5,r=1)[align]
+    if x<-.1 or x+w>W+.1:print('x-over',t)
+    c.setFillColor(HexColor(col))
+    start=0
+    while start<len(t):
+        g=ft(t[start],f);k=start+1
+        while k<len(t) and ft(t[k],f)==g:k+=1
+        part=t[start:k];c.setFont(g,s);c.drawString(x,H-y,part);x+=pm.stringWidth(part,g,s);start=k
+def wrap(t,w,s,f):
+    chunks=re.findall(r'[a-zA-Z0-9_./+\-]+(?:%|°)?|.',t);res=[];u='';d=0
+    for z in chunks:
+        a=width(z,f,s)
+        if d+a>w and u:
+            if z in '，。）》】、！？：；”%°）' or u[-1] in '《（“【':
+                h=u[-1];u=u[:-1];res.append(u);u=h+z;d=width(u,f,s);continue
+            res.append(u.rstrip());u='';d=0
+        if not u and z==' ':continue
+        u+=z;d+=a
+    if u:res.append(u.rstrip())
+    return res
+def para(t,y,s=11,f='C',col=ink,lead=19,x=L,w=B,draw=True):
+    for u in wrap(t,w,s,f):
+        if draw:txt(x,y+s,u,s,f,col,maxw=w)
+        y+=lead
+    return y
+def arrow(x,y,x1,y1,col=teal,sw=1.4):
+    line(x,y,x1,y1,col,sw);a=math.atan2(y1-y,x1-x)
+    poly([(x1,y1)]+[(x1-6*cos(a+i),y1-6*sin(a+i)) for i in (-.44,.44)],col)
+def ground(x,y,cols=7,rows=4):
+    for i in range(cols+1):line(x+16*i,y,x+16*i+9*rows,y-10*rows,teal,.75)
+    for j in range(rows+1):line(x+9*j,y-j*10,x+9*j+cols*16,y-j*10,teal,.75)
+def pic(name,y):
+    rect(L,y,B,132,paper);u=L+12;v=y+12
+    def t(x,h,z,col=ink,a='m',s=9):txt(u+x,v+h,z,s,'C',col,a)
+    def l(x,h,z,k,col=gray,s=1):line(u+x,v+h,u+z,v+k,col,s)
+    def pt(x,h,r=2.5,col=red):dot(u+x,v+h,r,col)
+    def ar(x,h,z,k,col=teal):arrow(u+x,v+h,u+z,v+k,col)
+    def e(x,h,a,b,q=0,col=teal,op=.44):ell(u+x,v+h,a,b,q,col,op)
+    if name=='flow':
+        for x,labels in [(6,['双目 / 多视图','RGB-D / 激光']),(167,['相机与深度','体融合与网格']),(329,['NeRF / GS','几何约束与混合'])]:
+            for i,label in enumerate(labels):
+                yy=10+60*i
+                rect(u+x,v+yy,136,31,[navy,teal][i])
+                t(x+68,yy+20,label,white,'m',10)
+        for x in [145,306]:
+            for h in [25,85]:ar(x,h,x+19,h,navy)
+        ar(146,85,164,29,red);ar(235,44,235,67,teal);ar(397,44,397,67,teal)
+    if name=='stereo':
+        for j in range(2):
+            x=112+j*245
+            for o in [-55,55]:
+                l(x+o-25,70,x+o+25,70,gray,.8);pt(x+o,90,3,navy)
+                l(x+o,90,x,12+40*(1-j),[navy,red][j],1.3)
+                pt(x+o*(1-20/(78-40*(1-j))),70,2,teal)
+            l(x-55,90,x+55,90,gray,.6);pt(x,12+40*(1-j),3,[navy,red][j]);t(x,104,['近点 · 大视差','远点 · 小视差'][j])
+    if name=='tile':
+        for i in range(8):l(15+27*i,9,15+27*i,90,muted,.6)
+        for j in range(4):l(15,9+27*j,204,9+27*j,muted,.6)
+        e(110,45,69,20,15,teal,.55);e(93,57,40,19,-32,red,.64)
+        for x1,y1,x2,y2 in [(96,36,123,36),(96,63,123,63),(96,36,96,63),(123,36,123,63)]:l(x1,y1,x2,y2,navy,1.7)
+        ar(214,50,254,50,navy);t(110,105,'一个椭圆可跨越多个图块')
+        l(278,50,457,50,navy);pt(280,50,3,navy);e(332,50,15,27,-20,red,.8);e(410,50,16,32,15,teal,.8)
+        t(333,95,'z = 3 m');t(410,95,'z = 6 m');t(278,71,'相机')
+    if name=='profile':
+        from zipfile import ZipFile
+        from PIL import Image
+        from io import BytesIO
+        with ZipFile(folder / 'SampleRedwoodRGBDImages.zip') as fp:
+            im=Image.open(BytesIO(fp.read('depth/00000.png')))
+            sample=[im.getpixel((j,240)) for j in range(640)]
+        for k in [1,1.5,2,2.5,3]:
+            yy=90-(k-1)*40
+            t(26,yy+3,str(k)+' m',gray,'r',8);l(33,yy,464,yy,'#BCCED3',.5)
+        for k in [0,160,320,480,639]:
+            t(33+k*.67,105,str(k),gray,'m',8)
+        for j,d in enumerate(sample):
+            if d:
+                if j>0 and sample[j-1]:l(33+(j-1)*.67,130-.040*sample[j-1],33+j*.67,130-.040*d,teal,1.2)
+                else:pt(33+j*.67,130-.040*d,1.1,teal)
+    if name=='ray':
+        l(25,84,435,84,navy);l(388,6,388,95,teal,3);l(25,84,388,12,red,1.8);pt(25,84);pt(388,12);l(143,25,143,96,blue,2);pt(143,60);t(37,103,'光心 O');t(140,16,'成像平面',blue);t(260,27,'沿射线量程 ρ',red);t(275,100,'光轴深度 z');t(423,16,'P');t(438,64,'墙面',teal);t(119,56,'p')
+    if name=='splat':
+        e(105,52,78,25,23);e(105,52,48,15,23,teal,.65);ar(105,52,183,19);ar(105,52,89,16,red);pt(105,52);t(105,104,'三维椭球的主轴截面');ar(204,52,259,52);t(231,38,'J R',teal)
+        for i in range(10):l(297+14*i,6,297+14*i,90,'#B8CED2',.45)
+        for i in range(7):l(297,6+i*14,423,6+i*14,'#B8CED2',.45)
+        for i in range(10,0,-1):e(361,49,5.8*i,2.1*i,-25,blue,.13)
+        pt(361,49);t(361,104,'像面上的椭圆足迹')
+    if name=='depth':
+        for k in range(2):
+            x=15+238*k;l(x,85,x+195,85);l(x,12,x,85)
+            for j in range(3):
+                a=x+45+50*j;t(a,100,str(9+j)+' m')
+                h=[(0,64,0),(32,0,32)][k][j]
+                if h:rect(u+a-9,v+85-h,18,h,teal if k==0 else red);t(a,79-h,'1' if h==64 else '0.5')
+            t(x+100,11,['单个表面','双层伪影'][k])
+    if name=='disc':
+        for k in range(2):
+            x=10+240*k;pt(x,53)
+            for a in (-1,0,1):l(x,53,x+190,53+35*a,'#9DB1BD')
+            l(x+99,8,x+159,98,navy,1.5)
+            if k==0:
+                e(x+129,53,55,14,-56);l(x+129,20,x+129,86,red,1.6)
+                for j in (-1,0,1):pt(x+129,53+j*129*35/190)
+            else:
+                for j in (-1,0,1):
+                    d=129/(1-j*35/190/1.5);pt(x+d,53+j*d*35/190)
+            t(x+60,105,['中心深度近似','射线逐像素求交'][k])
+    if name=='pca':
+        rng=random.Random(52)
+        for j in range(3):
+            x=j*157+79
+            for _ in range(95):
+                a=rng.uniform(-53,53);b=rng.uniform(-1,1)*[2.8,19,35][j];pt(x+a,47-.22*a+b,1.25,teal)
+            ar(x,47,x+60,34,navy);ar(x,47,x-7,13,red)
+            t(x,105,['线状邻域','平面邻域','体状邻域'][j])
+    if name=='mesh':
+        rng=random.Random(7)
+        for k in range(3):
+            pts=[(12+k*160+j*37+rng.random()*9,7+i*32+rng.random()*11) for i in range(3) for j in range(4)]
+            if k:
+                for i in [0,1,2,4,5,6]:
+                    if k==2 and i in [1,5]:continue
+                    for a,b in [(0,1),(1,4),(4,0),(4,5),(5,1)]:l(*pts[i+a],*pts[i+b],teal,.95)
+            for a,b in pts:pt(a,b,2,navy)
+            t(72+160*k,105,['投影点','候选三角面','剔除跨缝连接'][k])
+    if name=='uv':
+        for dx,vs in [(0,[(20,78),(100,5),(186,65)]),(253,[(15,78),(43,10),(180,78)])]:
+            ps=[(u+dx+a,v+b) for a,b in vs];poly(ps,'#C6E6E2',teal,1)
+            for i,(a,b) in enumerate(vs):pt(dx+a,b,2.8,navy);t(dx+a+11,b+2,('U' if dx else 'V')+str(i))
+            for i in range(1,5):
+                s=i/5;l(dx+vs[0][0]*(1-s)+vs[1][0]*s,vs[0][1]*(1-s)+vs[1][1]*s,dx+vs[2][0]*(1-s)+vs[1][0]*s,vs[2][1]*(1-s)+vs[1][1]*s,teal,.5)
+            pt(dx+sum(a*k for (a,b),k in zip(vs,[.2,.3,.5])),sum(b*k for (a,b),k in zip(vs,[.2,.3,.5])),4)
+        ar(201,49,247,49);t(99,103,'三角面上的点');t(354,103,'图集内的采样点')
+    if name=='sdf':
+        l(15,51,458,51);l(235,0,235,95,navy,.7)
+        for x in range(115,356,4):l(x,51+(x-235)*.375,x+2,51+(x-233)*.375,blue,1.2)
+        l(20,21,155,21,teal,2);l(155,21,315,81,teal,2);l(315,81,450,81,teal,2)
+        t(68,13,'+1  自由侧',teal);t(406,98,'−1  背侧',teal);t(245,13,'零交叉',navy,'l');t(155,102,'D − τ');t(315,102,'D + τ');pt(235,51);t(412,41,'深度 z')
+    if name=='shape':
+        for k in range(2):
+            x=13+238*k;l(x,60,x+193,60,teal,2)
+            a=26 if not k else 0;e(x+96,60,77,5,a,red,.55);pt(x+96,60)
+            for i in [-60,-40,40,60]:
+                q=60-i*math.tan(math.radians(a));l(x+96+i,q,x+96+i,60,red,.8);pt(x+96+i,q,2,red)
+            t(x+96,10,['中心在零集上','盘面采样也在零集上'][k]);t(x+95,105,['倾角仍有误差','切向尺度受曲率限制'][k],gray)
+    if name=='hybrid':
+        l(20,63,456,63);l(328,3,328,91,teal,4);pt(20,63,4,navy);t(22,83,'相机');t(327,104,'纹理墙面');t(210,13,'前景高斯');t(401,17,'遮挡区域',gray)
+        for i,x in enumerate([120,170,230,405]):
+            e(x,63,14,30,[15,-38,33,-10][i],red if i<3 else gray);t(x,98,['0.3','0.5','0.2','跳过'][i])
+        t(292,42,'T = 0.28',teal)
+    if name=='grad':
+        for k in range(2):
+            x=9+245*k;l(x,87,x+193,87);l(x,12,x,87)
+            for j in range(100):
+                def fun(b):return 87-72*(b if not k else 1/(1+exp(-10*(b-.5))))
+                l(x+j*1.9,fun(j/100),x+(j+1)*1.9,fun((j+1)/100),[teal,red][k],1.8)
+            t(x+101,11,['纹理梯度倍率 T','辅助掩码 M(T)'][k]);t(x,103,'0');t(x+95,103,'0.5');t(x+190,103,'1')
+    if name=='delta':
+        for i,(z,a) in enumerate(zip(['Campus','Sculpture','Culture','Drive','Station','SYSU','CBD'],[.387,.068,3.310,-.180,.206,-.266,4.618])):
+            x=20+i*68;h=a*14;rect(u+x,v+73-max(h,0),23,abs(h),teal if a>0 else red);t(x+11,67-h if a>0 else 88,f'{a:+.2f}',ink,'m',8);t(x+11,105,z,gray,'m',8)
+        l(0,73,475,73,navy,.6)
+    if name=='loop':
+        for k in range(2):
+            x=117+241*k
+            for j in range(64):
+                a=2*pi*j/64;b=a+2*pi/64;dr=0 if k else .42
+                l(x+87*cos(a),54+32*sin(a)+dr*(j-32),x+87*cos(b),54+32*sin(b)+dr*(j-31),teal,1.8)
+                if j%6==0:pt(x+87*cos(a),54+32*sin(a)+dr*(j-32),2.6,navy)
+            t(x,56,['轨迹首尾错开','子图随锚点校正'][k]);pt(x+87,54-32*dr,3);pt(x+87,54+32*dr,3)
+
+def cover():
+    rect(0,0,W,H,navy)
+    txt(L,62,'SPRING  /  12 WEEKS',11,'D',mint);txt(R,62,'激光 · 视觉 · 惯性融合',11,'C',white,'r');line(L,80,R,80,'#496070',.6)
+    txt(L-3,176,'三维重建',57,'B',white)
+    txt(L,231,'从激光几何到混合训练',27,'C',white)
+    txt(L,272,'MVS    /    Mesh    /    SDF    /    NeRF    /    3DGS    /    2DGS    /    Hybrid',13,'A',mint)
+    rng=random.Random(7)
+    def pt(i,j):
+        x=26+12.3*i+5*j
+        y=568-3.5*i+8*j-76*exp(-((i-13)**2+(j-6)**2)/54)+36*sin((i+1)/5+j/6)
+        return x,y
+    for j in range(24):
+        for i in range(36):
+            x,y=pt(i,j)
+            if i<8:
+                dot(x,y,1.7,mint)
+            elif i<23:
+                for a,b in [(1,0),(0,1),(1,1)]:
+                    line(x,y,*pt(i+a,j+b),'#53CDBE' if a*b==0 else '#367577',.62)
+            else:
+                ell(x,y,10+rng.random()*4,4+rng.random()*2,12+13*cos(j/5),gold if i>28 else '#88DCD0',.23+rng.random()*.58)
+    line(L,737,R,737,'#496070',.6)
+    txt(L,771,'面向 SLAM 工程师的春季研习教材',15,'B',white);txt(L,799,'几何推导    /    论文读表    /    工程实验    /    习题与解答',10,'C',mint)
+    c.bookmarkPage('p1');c.addOutlineEntry('三维重建','p1');c.showPage()
+def frame(n,section):
+    txt(L,35,'三维重建',10,'B',navy);txt(L+60,35,'从激光几何到混合训练',9,'C',gray);txt(R,35,section,9,'B',teal,'r')
+    line(L,47,R,47,'#C5D6DA',.7);line(L,792,R,792,'#C5D6DA',.7)
+    txt(L,812,'3D RECONSTRUCTION     /     SPRING STUDY',8,'D',gray);txt(R,814,'%02d'%n,11,'D',teal,'r')
+def table(rows,y,draw):
+    d=[z.split('|') for z in rows];m=len(d[0]);assert all(len(z)==m for z in d),rows
+    ws=[max(width(a[i],'B',9.4) for a in d)+20 for i in range(m)]
+    total=sum(ws);ws=[z+(B-total)/m if total<B else z*B/total for z in ws]
+    for i,row in enumerate(d):
+        h=23 if i else 25
+        if draw:
+            rect(L,y,B,h,navy if not i else lite if i%2 else paper);x=L
+            for j,(a,w) in enumerate(zip(row,ws)):
+                txt(x+9,y+h/2+3.5,a,9.5,'B' if not i else 'C',white if not i else ink,maxw=w-15);x+=w
+        y+=h
+    return y
+def body(lines,factor,draw=False):
+    y=126;g=factor;s=11.4*g;lead=19.7*g
+    for raw in lines:
+        z=raw[1:];a=raw[0]
+        if a=='#':
+            y+=5*g
+            if draw:rect(L,y+3,3,13,teal);txt(L+10,y+14*g,z,13.4*g,'B',navy)
+            if draw and z.split('　')[0] in questions:
+                tag=z.split('　')[0]
+                c.linkRect('','p'+str(questions[tag]),(L,H-y-21,R,H-y+2),relative=0,thickness=0)
+                txt(R-4,y+14*g,'回到第 '+str(questions[tag])+' 页',8.8,'C',teal,'r')
+            y+=24*g
+        elif a=='=':
+            if draw:
+                rect(L,y,B,34*g,lite);txt(W/2,y+22*g,z,14.6*g,'M',navy,'m',B-16)
+            y+=42*g
+        elif a=='@':
+            name,desc=z.split('|')
+            if draw:pic(name,y)
+            y+=139
+            y=para(desc,y,9.2,'C',gray,14.5,draw=draw)+7*g
+        elif a=='!':
+            tag,st=z.split('|');h=para(st,0,s*.93,'C',ink,lead*.92,L+14,B-28,False)+37*g
+            if draw:
+                rect(L,y,B,h,'#FCF2E9');rect(L,y,2.5,h,red);txt(L+14,y+17*g,tag,10*g,'B',red)
+                if tag.startswith('手推 '):
+                    num=tag[3:].split('　')[0].split('–')[0]
+                    dest=solutions[num]
+                    txt(R-12,y+17*g,'解答  /  '+str(dest),9*g,'B',red,'r')
+                    c.linkRect('','p'+str(dest),(L,H-y-h,R,H-y),relative=0,thickness=0)
+                para(st,y+24*g,s*.93,'C',ink,lead*.92,L+14,B-28)
+            y+=h+8*g
+        elif a=='~':
+            y=para(z,y,9.3*g,'C',gray,15.1*g,draw=draw)+6*g
+        elif a=='|':
+            y=table(z.split(';'),y,draw)+9*g
+        elif a=='%':
+            ls=z.split('|');h=(16*len(ls)+16)*g
+            if draw:
+                rect(L,y,B,h,navy)
+                for i,st in enumerate(ls):txt(L+12,y+(19+i*16)*g,st,10.2*g,'K',mint if st.lstrip().startswith('#') else white,maxw=B-22)
+            y+=h+10*g
+        elif a=='&':
+            title,url=z.split('|')
+            if url[0].isdigit():url='https://arxiv.org/abs/'+url
+            if draw:
+                txt(L,y+13,title,11.2,'B',navy,maxw=B);txt(L,y+30,url,9,'A',teal,maxw=B)
+                c.linkURL(url,(L,H-y-35,R,H-y+1),relative=0,thickness=0)
+            y+=43*g
+        else:y=para(raw,y,s,'C',ink,lead,draw=draw)+8*g
+    return y-8*g
+def makepage(n,a):
+    header,*lines=a;sec,title,sub=header.split('|')
+    frame(n,sec)
+    c.linkRect('','p2',(L,H-43,L+185,H-19),relative=0,thickness=0)
+    c.bookmarkPage('p'+str(n));c.addOutlineEntry(sec.split(' / ')[0]+'  '+title,'p'+str(n),level=0)
+    txt(L,83,title,23,'B',navy,maxw=B);txt(L,108,sub,10.5,'C',teal,maxw=B)
+    scale=1.09
+    while body(lines,scale)>769 and scale>.805:scale-=.005
+    y=body(lines,scale,True)
+    print(n,round(scale,3),round(y))
+    if y>775:print('OVER',n)
+def toc(pages):
+    frame(2,'目录  /  春季十二周')
+    txt(L,88,'十二周，从一条射线到一张地图',22,'B',navy)
+    txt(L,113,'先看第 3 页技术脉络。每周一章，先推导再做实训。建议每周投入 5–8 小时，GPU 机时另计。',10.3,'C',gray)
+    items=[('相机与观测', '射线、时间与标定', 'Redwood  ·  重投影'), ('稠密重建', '双目、SGM、SfM 与 MVS', 'Middlebury 与 COLMAP'), ('体融合', 'TSDF、提面与 KinectFusion', 'Redwood  ·  四帧融合'), ('局部平面', 'PCA、NDT 与有限支持域', 'Redwood  ·  平面拟合'), ('Mesh', '剖分、拓扑与 Poisson', 'Redwood  ·  网格断边'), ('可微纹理', 'UV、光栅化与曝光', 'Redwood  ·  梯度核对'), ('神经场', 'NeRF、神经 SDF 与 NeuS', 'LLFF Fern  ·  辐射场'), ('3DGS', '投影、合成、增密与剪枝', 'DTU  ·  留出视角'), ('2DGS', '盘面求交、法向与几何消融', 'DTU  ·  提面与测距'), ('几何约束', 'SuGaR、OMeGa 与 GS-SDF', 'Replica  ·  插值与外推'), ('混合训练', '像素合成与联合优化', 'Redwood  ·  遮挡分层'), ('融合建图', 'LIC2、回环与 Lightning-LM', 'Retail_Street  ·  图集对照')]
+    for j,(a,b,d) in enumerate(items+[('附录','符号、文献与公开数据入口','手推题答案见第 72–79 页')]):
+        ix=next(i+3 for i,p in enumerate(pages) if p[0].startswith('%02d '%(j+1) if j<12 else '附录'))
+        y=143+j*43
+        if j%2==0:rect(L,y,B,42,paper)
+        txt(L+9,y+26,'%02d'%(j+1) if j<12 else '+',11,'D',teal);txt(L+38,y+26,a,11,'B',navy)
+        txt(L+119,y+26,b,10.1,'C',ink);txt(L+317,y+26,d,9.5,'C',gray);txt(R-12,y+26,'%02d'%ix,10,'D',teal,'r')
+        c.linkRect('',f'p{ix}',(L,H-y-42,(L+304 if j==12 else R),H-y),relative=0,thickness=0)
+    para('方括号编号对应书末文献。论文和仓库基准均按来源标注。“本书实测”来自公开样例的计算结果。“课程目标”是自测门槛。第 2 章实训 B 与第 7–10、12 章用 CUDA。点击手推题和解答标题可双向跳转。',721,10.1,'C',gray,17)
+    c.linkRect('','p72',(L+306,H-701,R-40,H-662),relative=0,thickness=0)
+    c.linkRect('','p3',(L,H-120,R,H-96),relative=0,thickness=0)
+    c.bookmarkPage('p2');c.addOutlineEntry('目录与周计划','p2');c.showPage()
+pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
+questions={};solutions={}
+for i,p in enumerate(pages,3):
+    for row in p[1:]:
+        if row.startswith('!手推 '):
+            for num in re.findall(r'[0-9]+[.][0-9]+',row.split('|')[0]):questions[num]=i
+        if row.startswith('#') and p[0].startswith('参考答案'):solutions[row[1:].split('　')[0]]=i
+assert set(questions)==set(solutions) and len(questions)==45,(questions,solutions)
+cover();toc(pages)
+for j,a in enumerate(pages):makepage(j+3,a);c.showPage()
+c.save();print('missing',missing,'pages',len(pages)+2)
