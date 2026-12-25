@@ -541,7 +541,7 @@ def table(rows,y,draw):
                 txt(x+9,y+h/2+3.5,a,9.5,'B' if not i else 'C',white if not i else ink,maxw=w-15);x+=w
         y+=h
     return y
-def body(lines,factor,draw=False,start=126):
+def body(lines,factor,draw=False,start=126,*,answers=False,paper=None):
     y=start;g=factor;s=11.4*g;lead=19.7*g
     for raw in lines:
         z=raw[1:];a=raw[0]
@@ -559,7 +559,12 @@ def body(lines,factor,draw=False,start=126):
         elif a=='#':
             y+=5*g
             if draw:rect(L,y+3,3,13,teal);txt(L+10,y+14*g,z,13.4*g,'B',navy)
-            if draw and z.split('　')[0] in questions:
+            if draw and paper and (paper,z.split('　')[0]) in paper_units:
+                unit=paper_units[paper,z.split('　')[0]]
+                target=next(page for page,meta in flow_meta.items() if meta[0]==unit) if isinstance(unit,int) else next(page for page,meta in flow_meta.items() if meta[2].split('　')[0]==unit)
+                txt(R-4,y+14*g,'正文  /  '+str(target),8.8,'C',teal,'r')
+                c.linkRect('',f'p{target}',(L,H-y-21,R,H-y+2),relative=0,thickness=0)
+            if draw and answers and z.split('　')[0] in questions:
                 tag=z.split('　')[0]
                 c.linkRect('','p'+str(questions[tag]),(L,H-y-21,R,H-y+2),relative=0,thickness=0)
                 txt(R-4,y+14*g,'回到第 '+str(questions[tag])+' 页',8.8,'C',teal,'r')
@@ -699,6 +704,16 @@ def reading_cover(n):
     assert y<780,y
 
 
+# A paper section number is scoped to its article, never to the exercise key.
+paper_units={
+    ('A4','3.2'):8, ('A5','3.3'):'8.2', ('A6','3.4'):'12.3',
+    ('H1','4.1'):9, ('H1','4.2'):9, ('J1','3.2'):'13.2',
+    ('D3','6.1'):12, ('D3','6.2'):'12.3', ('D4','7.2'):'12.4',
+    ('E3','2.1'):8, ('E5','3.1'):8, ('E6','3.3'):'11.5',
+    ('E7','3.4'):'11.2', ('E9','4.1'):'11.5', ('E9','4.2'):'11.5',
+    ('E10','4.3'):'11.5', ('E11','4.4'):'11.5', ('E11','4.5'):'11.5',
+    ('E8','3.4'):'11.2', ('J1','3.1'):'13.2',
+}
 def makepage(n,a):
     header,*lines=a;sec,title,sub=header.split('|')
     if n in globals().get('flow_meta',{}):
@@ -736,7 +751,8 @@ def makepage(n,a):
     txt(L,83,title,23,'B',navy,maxw=B);txt(L,108,sub,10.5,'C',teal,maxw=B)
     scale=1.09
     while body(lines,scale)>769 and scale>.805:scale-=.005
-    y=body(lines,scale,True)
+    paper=sec.split(' / ')[1].split('　')[0] if home_page=='p2' and sec.startswith('中文节译 / ') else None
+    y=body(lines,scale,True,answers=sec.startswith('参考答案 /'),paper=paper)
     print(n,round(scale,3),round(y))
     if scale<.89 or y<460: print('density',n,round(scale,3),round(y),title)
     if y>775:raise ValueError(('OVER',n,y,title))
