@@ -293,6 +293,23 @@ def pic(name,y):
     def l(x,h,z,k,col=gray,s=1):line(u+x,v+h,u+z,v+k,col,s)
     def pt(x,h,r=2.5,col=red):dot(u+x,v+h,r,col)
     def ar(x,h,z,k,col=teal):arrow(u+x,v+h,u+z,v+k,col)
+    if name=='clonecurve':
+        for idx in range(2):
+            x0=15+idx*237
+            base=[91,74][idx]
+            unit=[77,199][idx]
+            l(x0,8,x0,96);l(x0,base,x0+199,base)
+            for j,(color,label) in enumerate([(navy,'原核'),(red,'原值复制'),(teal,'只保中心'),(blue,'峰值减半')]):
+                def curve(x):
+                    a=.8*x
+                    b=(1-sqrt(.2))*x
+                    return base-unit*([a,2*a-a*a,2*b-b*b,a-a*a/4][j]-idx*a)
+                for k in range(100):
+                    l(x0+1.98*k,curve(k/100),x0+1.98*(k+1),curve((k+1)/100),color,1.4)
+                if idx==0:t(31+j*53,108,label,color)
+            t(x0+212,base+4,'G')
+            t(x0+125,8,['有效不透明度','与原核之差'][idx],navy)
+        return
     def e(x,h,a,b,q=0,col=teal,op=.44):ell(u+x,v+h,a,b,q,col,op)
     if name.startswith('chair'):return chair_pic(name,t,l,pt,u,v)
     if name in {'schur','logit','wallrun','texrun','flip'}:
@@ -509,11 +526,22 @@ def table(rows,y,draw):
                 txt(x+9,y+h/2+3.5,a,9.5,'B' if not i else 'C',white if not i else ink,maxw=w-15);x+=w
         y+=h
     return y
-def body(lines,factor,draw=False):
-    y=126;g=factor;s=11.4*g;lead=19.7*g
+def body(lines,factor,draw=False,start=126):
+    y=start;g=factor;s=11.4*g;lead=19.7*g
     for raw in lines:
         z=raw[1:];a=raw[0]
-        if a=='#':
+        if a==':':
+            if draw:
+                key='s'+z.split('　')[0]
+                c.bookmarkHorizontalAbsolute(key,H-y+4)
+                c.addOutlineEntry(z,key,level=1)
+                txt(L,y+19,z,16.5,'B',teal,maxw=B)
+                line(L,y+28,R,y+28,'#B7D5D3',.75)
+            y+=35
+        elif a=='>':
+            if draw:txt(L,y+17,z,14.3,'B',navy,maxw=B)
+            y+=25
+        elif a=='#':
             y+=5*g
             if draw:rect(L,y+3,3,13,teal);txt(L+10,y+14*g,z,13.4*g,'B',navy)
             if draw and z.split('　')[0] in questions:
@@ -658,6 +686,9 @@ def reading_cover(n):
 
 def makepage(n,a):
     header,*lines=a;sec,title,sub=header.split('|')
+    if n in globals().get('flow_meta',{}):
+        import flow
+        return flow.draw(sys.modules[__name__],n,lines)
     if home_page=='p2' and n==reading_start:
         reading_cover(n)
         return
@@ -730,7 +761,8 @@ def toc(pages):
     c.bookmarkPage('p2');c.addOutlineEntry('目录与实训','p2');c.showPage()
 if __name__ == '__main__':
     pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
-    pages=add_reader(chapter_lessons(expanded(pages)))
+    import flow
+    pages=add_reader(flow.layout(sys.modules[__name__],chapter_lessons(expanded(pages))))
     for i,p in enumerate(pages,3):
         for row in p[1:]:
             if row.startswith('!手推 '):
