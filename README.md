@@ -2,7 +2,7 @@
 
 **[阅读教材 PDF](output/pdf/三维重建与混合建图.pdf)**　·　[扩展推导与实测](src/workshop.txt)　·　[连续推导与算例](src/continuity.txt)　·　[章节讲解](src/lessons.txt)　·　[基础正文](src/course.txt)　·　[推导与实验](src/seminar.txt)　·　[论文方法中译](src/methods_zh.txt)　·　[五篇论文伴读](output/pdf/三维重建_五篇论文精读与中文译文.pdf)
 
-一本面向有 SLAM 经验读者的中文教材。公开版 330 页，13 章，68 节，111 道手推题。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
+一本面向有 SLAM 经验读者的中文教材。公开版 513 页，A4 竖版。13 章、68 节，另有 19 讲论文精讲与实训。正文 111 道手推题与精讲 78 道推算题共 189 道，答案集中在书末。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
 
 ## 每章解决什么问题
 
@@ -22,8 +22,50 @@
 | 200–225 | 渲染结果能否修正轨迹？ | 检查相机更新、激光约束和 Lightning-LM 离线地图 |
 | 226–255 | 预训练模型的相机和点图能否进入 SLAM？ | 检查 π³、VGGT、VGGT-Ω 的换序、尺度和初值 |
 | 256–264 | 符号、原始论文与数据 | 按引文编号查阅 |
-| 265–300 | 主流论文与方法中译 | 从第 265 页跳转 |
-| 301–330 | 手推参考答案 | 按章顺序排列 |
+| 265–428 | 论文精讲与实训 | 从第 265 页跳转到 19 讲与配套正文 |
+| 429–464 | 论文对读、方法中译与节译 | 第 429 页为独立索引 |
+| 465–513 | 参考答案 | 465–494 页为正文解答，495–513 页为论文精讲解答 |
+
+## 从教材过渡到原论文
+
+已有 SLAM 和可微渲染基础时，可以从第 265 页开始。每讲开头给原文与正文入口。读到实验表时，先遮住讲解，写清两行之间变了哪些条件、该指标不能说明什么，再读本书分析。题号以 P 开头的推算题可往返跳转到书末答案。
+
+| 页码 | 论文与工程 | 读完后应能独立检查 |
+| --- | --- | --- |
+| 266–295 | COLMAP、MVSNet、KinectFusion、BundleFusion、Screened Poisson、NeRF、NeuS | 重建的深度、零交叉和可见面何时不同 |
+| 296–319 | 3DGS、2DGS、PGSR | 区分屏幕梯度和世界梯度，检查深度读数与回投门限 |
+| 320–348 | SuGaR、OMeGa、GS-SDF、Hybrid Mesh-Gaussian、GStex | 按颜色、透射率、几何拆开网格与高斯的梯度 |
+| 349–374 | MonoGS、Gaussian-SLAM、Gaussian-LIC、LIC2、Lightning-LM | 定位退化方向、判断地图反馈和图集是否有用 |
+| 375–407 | DUSt3R、MASt3R-SLAM、VGGT、π³、Pi3X、VGGT-Ω | 检查相机、尺度、换序、基准权重与评测条件 |
+| 408–428 | DA3、MapAnything、Pi3X 与混合建图综合实训 | 用未参与拟合的点分开检验投影、三维距离和遮挡 |
+
+[精讲原稿](src/papers)按问题组织。论文数值、随书实测、说明机制的算例与 GPU 复现任务分别说明。各讲是作者讲解，译文范围见第 429 页。
+
+### 新增七组 CPU 实验
+
+运行环境为 Python 3.10 及以上、NumPy 和 Pillow。数据使用仓库中已有的 Redwood 样例。命令从仓库根目录执行，带 `--save` 会把同名记录写到当前目录。重新生成书中曲线时可先在空目录核对，再将对应 JSON 放进 `src`。旧版的 [五项对照](#五项可复算的对照) 也仍然保留。
+
+| 程序与记录 | 可复核的结果 |
+| --- | --- |
+| [plane_sweep.py](output/pdf/plane_sweep.py) · [记录](src/plane_runs.json) | 3236 个参考窗口，25 层深度。2 px 往返门限留下的 71 对深度冲突中，70 对来自深度边缘 |
+| [study_lab.py](output/pdf/study_lab.py) · [记录](src/study_runs.json) | 在同一组扰动中比较筛选、抗差和两者同时启用。解析模型的薄片、曲率、耦合和注意力开销另绘图 |
+| [mask_lab.py](output/pdf/mask_lab.py) · [记录](src/mask_runs.json) | 3 种图集分辨率、10 种监督设置。48 格基准的留出 PSNR 为 33.245 dB |
+| [bridge_lab.py](output/pdf/bridge_lab.py) · [记录](src/bridge_runs.json) | 239373 点的六列位姿差分，模拟时差和外参混淆，678 个尺度锚点与 15981 个留出点 |
+| [atlas_probe.py](output/pdf/atlas_probe.py) · [记录](src/atlas_runs.json) | 透视正确与线性 UV 插值、投影开孔与四层贴图压力测试，含第 369–370 页灰度图数据 |
+| [window_lab.py](output/pdf/window_lab.py) · [记录](src/window_runs.json) | 16659 个实测点的方向扰动，五帧注意力换序，600 个图块的精确分块检查 |
+| [capstone_lab.py](output/pdf/capstone_lab.py) · [记录](src/capstone_runs.json) | 固定相机，共 17 个前景比例。联合重训在 +2% 时留出 PSNR 为 33.763 dB，高于原始测深位置的 33.245 dB |
+
+~~~sh
+python output/pdf/plane_sweep.py --save
+python output/pdf/study_lab.py --save
+python output/pdf/mask_lab.py --save
+python output/pdf/bridge_lab.py --save
+python output/pdf/atlas_probe.py --save
+python output/pdf/window_lab.py --save
+python output/pdf/capstone_lab.py --save
+~~~
+
+综合实训用实测深度构造可控的点图误差，实际训练纹理和透明度。增加固定偏差后的画质变化只说明该裁剪和该模型的行为。前馈大模型、整套 SLAM 与原论文全量训练另列为 GPU 项目。
 
 ## 五项可复算的对照
 
@@ -121,13 +163,13 @@ python output/pdf/view_order.py --model omega --images views --output omega.npz 
 
 ## 论文附录
 
-从目录进入第 265 页的阅读索引，各行可以点击。正文对应页的右下角可以跳到专题，专题页脚可返回阅读索引。
+从目录进入第 429 页的阅读索引，各行可以点击。正文对应页的右下角可以跳到专题，专题页脚可返回阅读索引。
 
-- **第 266–279 页**按研究问题对读主流论文，覆盖多视图立体、体融合、Poisson 网格、神经距离场、三维与二维高斯、平面、混合训练、激光融合和前馈重建。
-- **第 273–274 页**重点比较 SuGaR、OMeGa 和 [Hybrid Mesh-Gaussian](https://arxiv.org/abs/2506.06988v1)。结合第 285–286 页的公式与实验解读，再回第 185 页分析缺少的消融组合。
-- **第 280–286 页**聚焦五篇建图与混合训练论文。**第 287–295 页**收录 Gaussian-SLAM 的非官方正文与附录节译。
+- **第 430–443 页**按研究问题对读主流论文，覆盖多视图立体、体融合、Poisson 网格、神经距离场、三维与二维高斯、平面、混合训练、激光融合和前馈重建。
+- **第 437–438 页**重点比较 SuGaR、OMeGa 和 [Hybrid Mesh-Gaussian](https://arxiv.org/abs/2506.06988v1)。结合第 449–450 页的公式与实验解读，再回第 185 页分析缺少的消融组合。
+- **第 444–450 页**聚焦五篇建图与混合训练论文。**第 451–459 页**收录 Gaussian-SLAM 的非官方正文与附录节译。
 
-中文译文与独立导读分开标识。新增 [NeuS](https://arxiv.org/abs/2106.10689v3)、[3DGS](https://arxiv.org/abs/2308.04079v1)、[2DGS](https://arxiv.org/abs/2403.17888v3)、[GStex](https://arxiv.org/abs/2409.12954v3) 和 [π³](https://arxiv.org/abs/2507.13347v3) 的摘要节译及方法节译（第 296–300 页），原作者、来源、节选及改动说明见对应页。上述译文依据原作 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可提供。
+中文译文与独立导读分开标识。新增 [NeuS](https://arxiv.org/abs/2106.10689v3)、[3DGS](https://arxiv.org/abs/2308.04079v1)、[2DGS](https://arxiv.org/abs/2403.17888v3)、[GStex](https://arxiv.org/abs/2409.12954v3) 和 [π³](https://arxiv.org/abs/2507.13347v3) 的摘要节译及方法节译（第 460–464 页），原作者、来源、节选及改动说明见对应页。上述译文依据原作 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可提供。
 
 ## 论文伴读与排版
 
@@ -136,7 +178,8 @@ python output/pdf/view_order.py --model omega --images views --output omega.npz 
 [教材排版程序](src/build_pdf.py) 和 [伴读排版程序](src/build_reader.py) 使用 Windows 字体目录中的微软雅黑、Cambria、Arial 和 Consolas。字体文件未随仓库分发。原稿编号只标记内容顺序。正文按章连续排版，重建目录、章节书签、论文链接和习题往返链接。专题中的数学公式由 Matplotlib 输出为矢量图形，公式源码见专题正文。
 
 ```sh
-python -m pip install reportlab Pillow matplotlib numpy
+python -m pip install reportlab Pillow matplotlib numpy pypdf
 python src/build_pdf.py
+python src/check_edition.py
 python src/build_reader.py
 ```

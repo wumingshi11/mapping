@@ -114,6 +114,8 @@ def draw(b,n,rows):
         b.c.addOutlineEntry(f'{ch:02d}  {title}','p'+str(n),level=0)
         b.txt(b.L,83,f'第 {ch} 章',12,'B',b.teal)
         b.txt(b.L,116,title,24,'B',b.navy)
+    if n in b.study.reverse:
+        b.study.button(b,b.L+204,812,130,'配套精讲  /  '+str(b.study.reverse[n]),b.study.reverse[n])
     if n in b.reading_links:
         dest=b.reading_start+b.reading_links[n]
         b.txt(b.R-38,812,'论文阅读  /  '+str(dest),9,'B',b.teal,'r')

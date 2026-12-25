@@ -60,7 +60,7 @@ def txt(x,y,t,s=10,f='C',col=ink,align='l',maxw=2000):
         while k<len(t) and ft(t[k],f)==g:k+=1
         part=t[start:k];c.setFont(g,s);c.drawString(x,H-y,part);x+=pm.stringWidth(part,g,s);start=k
 def wrap(t,w,s,f):
-    chunks=re.findall(r'[a-zA-Z0-9_./+\-]+(?:%|°)?|.',t);res=[];u='';d=0
+    chunks=re.findall(r'[a-zA-Z0-9_./+\-]*[0-9][a-zA-Z0-9_./+\-]*(?:%|°)?[，。）》】、！？：；”]*|[a-zA-Z0-9_./+\-]+(?:%|°)?|.',t);res=[];u='';d=0
     for z in chunks:
         a=width(z,f,s)
         if d+a>w and u:
@@ -677,6 +677,7 @@ def reading_cover(n):
     c.addOutlineEntry('论文附录　阅读索引','p'+str(n),level=0)
     frame(n,'论文附录  /  阅读索引')
     c.linkRect('',home_page,(L,H-43,L+185,H-19),relative=0,thickness=0)
+    study.button(sys.modules[__name__],R-139,812,105,'精讲索引  /  '+str(study.start),study.start)
     txt(L,84,'论文阅读与中文译文',24,'B',navy)
     txt(L,109,'点击下方各行进入专题。页脚可返回本索引，正文中的对应章节也有直达入口。',10.6,'C',teal)
     y=130
@@ -716,6 +717,7 @@ paper_units={
 }
 def makepage(n,a):
     header,*lines=a;sec,title,sub=header.split('|')
+    if home_page=='p2' and (n==study.start or n in study.meta):return study.draw(sys.modules[__name__],n,lines)
     if n in globals().get('flow_meta',{}):
         import flow
         return flow.draw(sys.modules[__name__],n,lines)
@@ -729,9 +731,15 @@ def makepage(n,a):
             c.linkRect('',f'p{number}',(R-186,H-824,R-36,H-796),relative=0,thickness=0)
         if reading_start<n<=reading_end:
             reading_button('返回论文索引  /  '+str(reading_start),reading_start)
+            offset=n-reading_start
+            lectures={1:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:8,11:13,12:14,13:16,14:17,15:11,16:12,17:12,18:12,19:12,20:9,21:9,31:4,32:5,33:6,34:10,35:16}
+            lecture=lectures.get(offset,11 if offset<=38 else 12 if offset<=46 else 9)
             if local_reader and n in (reading_start+8,reading_start+9,reading_start+20,reading_start+21):
                 txt(L+204,813,'混合论文中译',9,'B',red)
                 c.linkRect('',f'p{reading_start+47}',(L+198,H-824,L+278,H-796),relative=0,thickness=0)
+            else:
+                paper_start=study.units[lecture][0]
+                study.button(sys.modules[__name__],L+204,813,108,'配套精讲  /  '+str(paper_start),paper_start)
         elif n in reading_links:
             ix=reading_start+reading_links[n]
             reading_button(('Mesh + GS 译文' if reading_links[n]>=47 else '方法中译' if 31<=reading_links[n]<=35 else '论文附录')+'  /  '+str(ix),ix)
@@ -783,18 +791,21 @@ def toc(pages):
         txt(L+119,y+26,b,10.1,'C',ink);txt(L+317,y+26,d,9.5,'C',gray);txt(R-12,y+26,'%02d'%ix,10,'D',teal,'r')
         c.linkRect('',f'p{ix}',(L,H-y-40,(L+304 if j==13 else R),H-y),relative=0,thickness=0)
     rect(L,700,B,33,lite)
-    txt(L+10,721,'论文附录　·　专题阅读与中文译文',11.3,'B',teal)
+    study.button(sys.modules[__name__],L+10,721,232,f'论文精讲与实训　{study.start}–{study.finish}',study.start)
+    txt(L+267,721,'专题阅读与中文译文',10.6,'B',teal)
     txt(R-12,721,f'{reading_start}–{reading_end}',10.8,'D',teal,'r')
-    c.linkRect('',f'p{reading_start}',(L,H-733,R,H-700),relative=0,thickness=0)
+    c.linkRect('',f'p{reading_start}',(L+250,H-733,R,H-700),relative=0,thickness=0)
     para('文献编号对应书末来源。论文原表、本书实测和课程目标分别标注。手推题与答案可以双向跳转。点击左上角书名返回目录。',742,9.8,'C',gray,15)
     c.linkRect('',f'p{key}',(L+306,H-695,R-40,H-655),relative=0,thickness=0)
     c.linkRect('','p3',(L,H-120,R,H-96),relative=0,thickness=0)
     c.bookmarkPage('p2');c.addOutlineEntry('目录与实训','p2');c.showPage()
 if __name__ == '__main__':
     pages=[[l.strip() for l in p.splitlines() if l.strip()] for p in Path(__file__).with_name('course.txt').read_text(encoding='utf8').strip().split('%%') if p.strip()]
-    import flow
+    import flow,study
     pages=add_reader(flow.layout(sys.modules[__name__],chapter_lessons(expanded(pages))))
+    pages=study.layout(sys.modules[__name__],pages)
     for i,p in enumerate(pages,3):
+        if i in study.meta:continue
         for row in p[1:]:
             if row.startswith('!手推 '):
                 for num in re.findall(r'[0-9]+[.][0-9]+',row.split('|')[0]):questions[num]=i
