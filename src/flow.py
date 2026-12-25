@@ -21,7 +21,8 @@ names=['相机观测与误差','稠密重建与束调整','距离场融合','平
 
 def layout(b,original):
     inserts={}
-    for part in b.read_pages(Path(__file__).with_name('continuity.txt')):
+    for part in (b.read_pages(Path(__file__).with_name('continuity.txt'))+
+                 b.read_pages(Path(__file__).with_name('workshop.txt'))):
         n,where=part[0].split()
         inserts.setdefault((int(n),where),[]).extend(part[1:])
     groups={}
@@ -52,8 +53,11 @@ def layout(b,original):
             put('>'+title)
             if sub:put('~'+sub)
             for row in inserts.pop((n,'before'),[]):put(row)
-            for row in body:put(row)
+            for row in body:
+                if not row.startswith('!手推 ') or '　研习题' not in row:put(row)
             for row in inserts.pop((n,'after'),[]):put(row)
+            for row in body:
+                if row.startswith('!手推 ') and '　研习题' in row:put(row.replace('　研习题','　'))
         # Choose paragraph boundaries over the whole chapter. Avoid detached
         # headings, formula prompts, captions and short tail pages.
         g=b.flow_factor
@@ -71,6 +75,7 @@ def layout(b,original):
                 if j<count and used<space*.54:continue
                 penalty=0
                 if j<count:
+                    if count-j<14 and sum(h[j:])<space and nxt.startswith('#') and used>space*.72:penalty-=24000
                     if nxt[0] in '$=' and last[0] not in '$=':penalty+=5300
                     if nxt[0]=='~':penalty+=5300
                     if nxt[0]=='!':penalty+=1600

@@ -241,6 +241,16 @@ def chair_pic(name,t,l,pt,u,v):
 def chapter_lessons(pages):
     global main_number
     blocks=read_pages(ROOT/'src'/'lessons.txt')
+    # New exercises belong to the unit they conclude. The key's source IDs
+    # stay fixed when an earlier exercise is inserted or moved.
+    extras=read_pages(ROOT/'src'/'problems.txt')
+    extra_key=[]
+    for part in extras:
+        anchor=int(part[0])
+        assert part[1].startswith('!手推 ') and part[2].startswith('#')
+        assert part[1].split('　')[0][4:]==part[2].split('　')[0][1:]
+        extra_key.extend(part[2:])
+    pages.append(['参考答案 / 补充题|推导|']+extra_key)
     ordered=[];main_number={}
     for i,p in enumerate(pages,3):
         for part in blocks:
@@ -260,6 +270,8 @@ def chapter_lessons(pages):
     ordered=[q for q in ordered if not q[0].startswith('参考答案')]
     answers=[];ns=[0]*13
     for p in ordered:
+        for part in extras:
+            if p is ordered[int(part[0])-3]:p.append(part[1])
         for k,row in enumerate(p):
             if not row.startswith('!手推 '): continue
             head,question=row.split('|',1)
@@ -269,7 +281,7 @@ def chapter_lessons(pages):
                 head=head.replace(old,new,1)
                 answers.append((j,new,['#'+new+key[old][0][1+len(old):]]+key[old][1:]))
             p[k]=head+'|'+question
-    assert len(answers)==len(key)==94
+    assert len(answers)==len(key)==94+len(extras)
     i=0
     while i<len(answers):
         j,start,_=answers[i];rows=[]
@@ -293,6 +305,9 @@ def pic(name,y):
     def l(x,h,z,k,col=gray,s=1):line(u+x,v+h,u+z,v+k,col,s)
     def pt(x,h,r=2.5,col=red):dot(u+x,v+h,r,col)
     def ar(x,h,z,k,col=teal):arrow(u+x,v+h,u+z,v+k,col)
+    if name.startswith('lab_'):
+        import figures
+        return figures.panels(sys.modules[__name__],name,u,v)
     if name=='clonecurve':
         for idx in range(2):
             x0=15+idx*237
@@ -768,7 +783,7 @@ if __name__ == '__main__':
             if row.startswith('!手推 '):
                 for num in re.findall(r'[0-9]+[.][0-9]+',row.split('|')[0]):questions[num]=i
             if row.startswith('#') and p[0].startswith('参考答案'):solutions[row[1:].split('　')[0]]=i
-    assert set(questions)==set(solutions) and len(questions)==94,(questions.keys() ^ solutions.keys(),len(questions))
+    assert set(questions)==set(solutions) and len(questions)==94+len(read_pages(ROOT/'src'/'problems.txt')),(questions.keys() ^ solutions.keys(),len(questions))
     cover();toc(pages)
     for j,a in enumerate(pages):makepage(j+3,a);c.showPage()
     assert not missing,missing
