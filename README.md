@@ -1,8 +1,14 @@
 # 三维重建 · 从激光几何到混合训练
 
-**[阅读教材 PDF](output/pdf/三维重建与混合建图.pdf)**　·　[扩展推导与实测](src/workshop.txt)　·　[连续推导与算例](src/continuity.txt)　·　[章节讲解](src/lessons.txt)　·　[基础正文](src/course.txt)　·　[推导与实验](src/seminar.txt)　·　[论文方法中译](src/methods_zh.txt)　·　[五篇论文伴读](output/pdf/三维重建_五篇论文精读与中文译文.pdf)
+**[按章阅读 Markdown](output/markdown/README.md)**　·　**[阅读教材 PDF](output/pdf/三维重建与混合建图.pdf)**　·　[扩展推导与实测](src/workshop.txt)　·　[连续推导与算例](src/continuity.txt)　·　[章节讲解](src/lessons.txt)　·　[基础正文](src/course.txt)　·　[推导与实验](src/seminar.txt)　·　[论文方法中译](src/methods_zh.txt)　·　[五篇论文伴读](output/pdf/三维重建_五篇论文精读与中文译文.pdf)
 
 一本面向有 SLAM 经验读者的中文教材。公开版 513 页，A4 竖版。13 章、68 节，另有 19 讲论文精讲与实训。正文 111 道手推题与精讲 78 道推算题共 189 道，答案集中在书末。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
+
+## 按章节阅读 Markdown
+
+[总目录](output/markdown/README.md) 收录 13 章正文和 19 讲论文精讲，每章、每讲各有一个 Markdown 文件。章首列出小节与配套论文，章末附手推题解答，点击题号旁的链接可返回原题。插图在各文档旁的 [assets 目录](output/markdown/assets) 中，离线阅读时保留目录结构。
+
+从 [五帧 RGB-D 实例](output/markdown/guide.md) 开始学习，或直接进入 [第 11 章 网格与高斯联合训练](output/markdown/chapters/11-网格与高斯联合训练.md)、[Hybrid Mesh-Gaussian 精讲](output/markdown/papers/09-mesh-gaussian.md) 和 [混合渲染论文对读](output/markdown/reading/07.md)。[符号、参考文献与公开数据](output/markdown/references.md) 可以单独查阅。
 
 ## 每章解决什么问题
 
@@ -183,3 +189,14 @@ python src/build_pdf.py
 python src/check_edition.py
 python src/build_reader.py
 ```
+
+
+### 重新生成 Markdown
+
+Markdown 与 PDF 共用章节原稿、插图和实测记录。沿用上面的 Windows 排版环境，在仓库根目录运行以下命令。编辑教材时请修改 `src` 下的原稿，重新生成会覆盖同名 Markdown 文件。
+
+~~~sh
+python -m pip install pypdfium2 markdown-it-py
+python src/build_markdown.py
+python src/check_markdown.py
+~~~
