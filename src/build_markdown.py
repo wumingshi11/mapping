@@ -197,6 +197,9 @@ class Book:
         if a==':':
             sec=z.split('　')[0]
             return anchor('s'+sec)+'\n\n## '+esc(z)
+        if a in '>#' and self.current.startswith('papers/') and not solution:
+            self.topic+=1
+            return anchor('topic-'+str(self.topic))+'\n\n## '+esc(z)
         if a=='>':
             return '### '+esc(z)
         if a=='#':
@@ -205,9 +208,6 @@ class Book:
                 assert tag not in self.answers and tag in self.questions,tag
                 self.answers[tag]=self.current
                 return anchor('a'+tag)+'\n\n### '+esc(z)+'\n\n'+link('返回原题','#q'+tag)
-            if self.current.startswith('papers/'):
-                self.topic += 1
-                return anchor('topic-'+str(self.topic))+'\n\n## '+esc(z)
             return ('#### ' if self.current.startswith('chapters/') else '### ')+esc(z)
         if a=='~':
             return '> '+self.text(z)
@@ -292,7 +292,7 @@ class Book:
             out+=[self.text(sub),link('回看 '+b.flow_meta[ref][2],self.url(self.by_page[ref],'p'+str(ref)))+
                   '　·　'+link(self.docs[self.by_page[read]][0],self.url(self.by_page[read],'p'+str(read)))+
                   '　·　'+link('推算题解答','#answers')]
-            topics=[r[1:] for p in body for r in self.pages[p][1:] if r.startswith('#')]
+            topics=[r[1:] for p in body for r in self.pages[p][1:] if r.startswith(('#','>'))]
             out+=['\n'.join('- '+link(esc(t),'#topic-'+str(i)) for i,t in enumerate(topics,1))]
         else:
             out+=['\n'.join('- '+link(self.pages[p][0].split('|')[1],'#p'+str(p)) for p in body)]

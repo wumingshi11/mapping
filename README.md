@@ -185,18 +185,19 @@ python output/pdf/view_order.py --model omega --images views --output omega.npz 
 
 ```sh
 python -m pip install reportlab Pillow matplotlib numpy pypdf
-python src/build_pdf.py
-python src/check_edition.py
 python src/build_reader.py
 ```
 
 
-### 重新生成 Markdown
+### 先校对 Markdown，再排版 A4 PDF
 
-Markdown 与 PDF 共用章节原稿、插图和实测记录。沿用上面的 Windows 排版环境，在仓库根目录运行以下命令。编辑教材时请修改 `src` 下的原稿，重新生成会覆盖同名 Markdown 文件。
+按章阅读和校对请从 [Markdown 目录](output/markdown/README.md) 进入。排版程序使用 Markdown 中的正文、公式、表格与习题，沿用原稿提供的页面结构、插图和导航。保留页面锚点及段落顺序时，可以直接修改 Markdown 中的文字，再运行以下命令。
 
 ~~~sh
 python -m pip install pypdfium2 markdown-it-py
-python src/build_markdown.py
 python src/check_markdown.py
+python src/build_pdf.py --from-markdown
+python src/check_edition.py
 ~~~
+
+新增段落、调整章节结构或更改分页时，请先把需要保留的文字改动同步到 `src` 下的原稿，再运行 `python src/build_markdown.py`。这一步会覆盖同名 Markdown 文件。核对各章 Markdown 后，再执行上面的检查与排版命令。

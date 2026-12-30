@@ -24,6 +24,11 @@ def check(local):
         assert '192.168.80.' not in s and '\ufffd' not in s
         if not local:
             assert 'output/local' not in s and 'ijcai-fig' not in s
+        if path.parent.name in ('papers','chapters'):
+            body=s.split('## 参考答案')[0]
+            titles=re.findall(r'^## (.+)',body,re.M)
+            entries=re.findall(r'^- \[(.+?)\]\(#(?:topic-|s)[\d.]+\)',body,re.M)
+            assert titles==entries and entries,(path,entries,titles)
         labels=re.findall(r'<a id="([^"]+)"></a>',s)
         ids[path]=set(labels)
         assert len(labels)==len(ids[path]),path
@@ -71,7 +76,9 @@ def check(local):
     print(base, len(files),totals)
     assert totals['q']==totals['a']==189 and totals['s']==68
     assert totals['images']==(89 if local else 84)
-    assert totals['tables']>=261 and totals['latex']>=319 and totals['blocks']>=191
+    assert totals['tables']==(274 if local else 261)
+    # Chapter 1 now sets the ray conversion as a LaTeX equation.
+    assert (totals['latex'], totals['blocks'])==((327,214) if local else (320,190))
     assert set(ids)-{base/'README.md'}<={ (p.parent/unquote(dest).split('#')[0]).resolve()
         for p,dest in links if p==base/'README.md' and not dest.startswith('http') }
 

@@ -371,7 +371,13 @@ def pic(name,y):
                 if j>0 and sample[j-1]:l(33+(j-1)*.67,130-.040*sample[j-1],33+j*.67,130-.040*d,teal,1.2)
                 else:pt(33+j*.67,130-.040*d,1.1,teal)
     if name=='ray':
-        l(25,84,435,84,navy);l(388,6,388,95,teal,3);l(25,84,388,12,red,1.8);pt(25,84);pt(388,12);l(143,25,143,96,blue,2);pt(143,60);t(37,103,'光心 O');t(140,16,'成像平面',blue);t(260,27,'沿射线量程 ρ',red);t(275,100,'光轴深度 z');t(423,16,'P');t(438,64,'墙面',teal);t(119,56,'p')
+        l(32,88,443,88,navy);l(386,3,386,96,teal,2)
+        l(32,88,386,9,red,1.7);l(143,26,143,97,blue,1.7)
+        l(377,88,377,79,navy);l(377,79,386,79,navy)
+        for x,y in [(32,88),(143,63.23),(386,9)]:pt(x,y,2.4,red)
+        t(32,104,'光心 O');t(143,17,'成像平面',blue);t(242,28,'沿射线量程 ρ = 10 m',red)
+        t(220,104,'光轴深度 z = 8 m');t(400,12,'P');t(428,50,'偏移 6 m',teal)
+        t(121,58,'p');t(421,103,'墙面',teal);t(304,65,'示意图，未按比例',gray,'m',8)
     if name=='splat':
         e(105,52,78,25,23);e(105,52,48,15,23,teal,.65);ar(105,52,183,19);ar(105,52,89,16,red);pt(105,52);t(105,104,'三维椭球的主轴截面');ar(204,52,259,52);t(231,38,'J R',teal)
         for i in range(10):l(297+14*i,6,297+14*i,90,'#B8CED2',.45)
@@ -804,6 +810,9 @@ if __name__ == '__main__':
     import flow,study
     pages=add_reader(flow.layout(sys.modules[__name__],chapter_lessons(expanded(pages))))
     pages=study.layout(sys.modules[__name__],pages)
+    if '--from-markdown' in sys.argv:
+        import markdown_print
+        markdown_print.apply(sys.modules[__name__],pages)
     for i,p in enumerate(pages,3):
         if i in study.meta:continue
         for row in p[1:]:
