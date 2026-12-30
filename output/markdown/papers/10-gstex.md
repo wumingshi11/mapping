@@ -4,7 +4,7 @@
 
 [← 第 9 讲](09-mesh-gaussian.md)　·　[教材目录](../README.md)　·　[第 11 讲 →](11-gaussian-slam.md)
 
-[对照 PDF 第 340–348 页](../../pdf/三维重建与混合建图.pdf#page=340)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 340–348 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 从算法 1 到补充材料表 S1　·　正文第 6、9、11 章
 
@@ -276,7 +276,7 @@ GPU 扩展使用公开的 NeRF Synthetic lego。先在作者实现中跑通默�
 
 ## 参考答案
 
-[对照 PDF 第 504–504 页](../../pdf/三维重建与混合建图.pdf#page=504)
+对照 PDF 第 504–504 页
 
 <a id="p504"></a>
 

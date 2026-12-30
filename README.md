@@ -1,8 +1,8 @@
 # 三维重建 · 从激光几何到混合训练
 
-**[按章阅读 Markdown](output/markdown/README.md)**　·　**[阅读教材 PDF](output/pdf/三维重建与混合建图.pdf)**　·　[扩展推导与实测](src/workshop.txt)　·　[连续推导与算例](src/continuity.txt)　·　[章节讲解](src/lessons.txt)　·　[基础正文](src/course.txt)　·　[推导与实验](src/seminar.txt)　·　[论文方法中译](src/methods_zh.txt)　·　[五篇论文伴读](output/pdf/三维重建_五篇论文精读与中文译文.pdf)
+**[按章阅读 Markdown](output/markdown/README.md)**　·　[从 Markdown 生成 A4 PDF](#从-markdown-生成-a4-pdf)　·　[扩展推导与实测](src/workshop.txt)　·　[连续推导与算例](src/continuity.txt)　·　[章节讲解](src/lessons.txt)　·　[基础正文](src/course.txt)　·　[推导与实验](src/seminar.txt)　·　[论文方法中译](src/methods_zh.txt)　·　[五篇论文伴读](output/pdf/三维重建_五篇论文精读与中文译文.pdf)
 
-一本面向有 SLAM 经验读者的中文教材。公开版 513 页，A4 竖版。13 章、68 节，另有 19 讲论文精讲与实训。正文 111 道手推题与精讲 78 道推算题共 189 道，答案集中在书末。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
+一本面向有 SLAM 经验读者的中文教材。以 Markdown 为原稿，按 A4 竖版排印。13 章、68 节，另有 19 讲论文精讲与实训。正文 111 道手推题与精讲 78 道推算题共 189 道，答案集中在书末。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
 
 ## 按章节阅读 Markdown
 
@@ -189,14 +189,14 @@ python src/build_reader.py
 ```
 
 
-### 先校对 Markdown，再排版 A4 PDF
+### 从 Markdown 生成 A4 PDF
 
-按章阅读和校对请从 [Markdown 目录](output/markdown/README.md) 进入。排版程序使用 Markdown 中的正文、公式、表格与习题，沿用原稿提供的页面结构、插图和导航。保留页面锚点及段落顺序时，可以直接修改 Markdown 中的文字，再运行以下命令。
+从 [Markdown 目录](output/markdown/README.md) 按章阅读。默认读取 output/markdown，可在仓库根目录的 book-root.txt 中写入现有 Markdown 教材的绝对路径。一次只读取一个目录，生成的《三维重建与混合建图.pdf》与该目录的 README.md 放在一起。PDF 无须提交到仓库。排版程序使用 Markdown 中的正文、公式、表格与习题，沿用原稿提供的页面结构、插图和导航。保留页面锚点及段落顺序时，可以直接修改 Markdown 中的文字，再运行以下命令。
 
 ~~~sh
 python -m pip install pypdfium2 markdown-it-py
 python src/check_markdown.py
-python src/build_pdf.py --from-markdown
+python src/build_pdf.py
 python src/check_edition.py
 ~~~
 

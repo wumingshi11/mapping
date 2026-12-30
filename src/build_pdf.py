@@ -8,10 +8,12 @@ import math, random, re, sys
 from math import sin,cos,pi,exp,sqrt
 from functools import lru_cache
 ROOT = Path(__file__).resolve().parents[1]
-local_reader = __name__ == '__main__' and '--local' in sys.argv
-folder = ROOT / 'output' / ('local' if local_reader else 'pdf')
-folder.mkdir(exist_ok=True,parents=True)
-out=folder/'三维重建与混合建图.pdf'
+local_reader = False
+folder = ROOT / 'output' / 'local'
+if __name__ == '__main__':
+    import book_paths as book
+    local_reader = book.has_appendix
+    out = book.pdf
 for name,file,num in [('C','msyh.ttc',0),('B','msyhbd.ttc',0),('M','cambria.ttc',1),('A','arial.ttf',0),('D','arialbd.ttf',0),('K','consola.ttf',0)]:
     pm.registerFont(TTFont(name,'C:/Windows/Fonts/'+file,subfontIndex=num))
 W,H=A4
@@ -19,7 +21,9 @@ running_title = '从激光几何到混合训练'
 home_page = 'p2'
 questions={};solutions={}
 if __name__ == '__main__':
-    c=Canvas(str(out),pagesize=A4,pageCompression=1)
+    from io import BytesIO
+    buffer = BytesIO()
+    c=Canvas(buffer,pagesize=A4,pageCompression=1)
     c.setTitle('三维重建 · 从激光几何到混合训练')
     c.setAuthor('三维重建 · 春季研习教材')
 
@@ -584,7 +588,7 @@ def body(lines,factor,draw=False,start=126,*,answers=False,paper=None):
         elif a=='^':
             key,sw,desc=z.split('|')
             from PIL import Image
-            im=folder/('ijcai-fig'+key+'.png')
+            im=book.source/'assets'/('ijcai-fig'+key+'.png')
             with Image.open(im) as fig:ratio=fig.height/fig.width
             w=min(B,float(sw)*g);h=w*ratio
             if draw:c.drawImage(str(im),(W-w)/2,H-y-h,w,h)
@@ -651,7 +655,7 @@ def add_reader(pages):
         block[0]=group+' / '+ident+'　'+header
     book=[['阅读索引 / 论文附录|专题阅读与中文节译|']]+thematic+companion+methods+selected
     reading_end=reading_start+len(book)-1
-    # Offsets from the appendix cover, with one cover shared across both builds.
+    # Offsets from the appendix cover, relative to the reading index.
     reading_index=[
         (1,3,'稠密重建与网格','COLMAP · MVSNet · KinectFusion · Poisson'),
         (4,7,'辐射场、曲面与贴图','NeRF · NeuS · 3DGS · 2DGS · PGSR · GStex'),
@@ -810,9 +814,8 @@ if __name__ == '__main__':
     import flow,study
     pages=add_reader(flow.layout(sys.modules[__name__],chapter_lessons(expanded(pages))))
     pages=study.layout(sys.modules[__name__],pages)
-    if '--from-markdown' in sys.argv:
-        import markdown_print
-        markdown_print.apply(sys.modules[__name__],pages)
+    import markdown_print
+    markdown_print.apply(sys.modules[__name__],pages)
     for i,p in enumerate(pages,3):
         if i in study.meta:continue
         for row in p[1:]:
@@ -823,4 +826,13 @@ if __name__ == '__main__':
     cover();toc(pages)
     for j,a in enumerate(pages):makepage(j+3,a);c.showPage()
     assert not missing,missing
-    c.save();print('missing',missing,'pages',len(pages)+2)
+    c.save()
+    from tempfile import NamedTemporaryFile
+    with NamedTemporaryFile(dir=out.parent, suffix='.part', delete=False) as stream:
+        stage = Path(stream.name)
+        stream.write(buffer.getbuffer())
+    try:
+        stage.replace(out)
+    finally:
+        stage.unlink(missing_ok=True)
+    print(out, 'pages', len(pages)+2)

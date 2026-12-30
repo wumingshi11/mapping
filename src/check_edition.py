@@ -3,12 +3,13 @@ import json, re, sys
 from pypdf import PdfReader
 root=Path('tmp/pdfs')
 m={int(i):v for i,v in json.loads((root/'locations.json').read_text()).items()}
-for which in (['pdf','local'] if '--local' in sys.argv else ['pdf']):
- f=Path('output',which,'三维重建与混合建图.pdf')
+import book_paths as book
+def check():
+ f=book.pdf
  d=PdfReader(f)
  pages=[p.extract_text() for p in d.pages]
  assert len(pages)==len(d.pages),(len(pages),len(d.pages))
- print(which,len(pages),[(i,m[i]) for i in [5,13,25,35,44,53,61,71,86,99,109,130,148,169]])
+ print(f,len(pages),[(i,m[i]) for i in [5,13,25,35,44,53,61,71,86,99,109,130,148,169]])
  ids={p.indirect_reference.idnum:i for i,p in enumerate(d.pages,1)}
  targets={}
  for i,p in enumerate(d.pages,1):
@@ -18,7 +19,7 @@ for which in (['pdf','local'] if '--local' in sys.argv else ['pdf']):
    if dest:targets[i].append(ids[dest[0].idnum])
  guide=m[169]+9
  start=next(i for i,p in enumerate(pages,1) if i>guide and '点击下方各行进入专题' in p)
- answer=start+(60 if which=='local' else 36)
+ answer=start+(60 if book.has_appendix else 36)
  for i in range(5,m[169]):
   assert 2 in targets[i],i
   assert len(pages[i-1].replace(' ',''))>115,(i,pages[i-1])
@@ -39,7 +40,7 @@ for which in (['pdf','local'] if '--local' in sys.argv else ['pdf']):
  for i,p in enumerate(pages,1):
   if i>=5:assert re.search(r'\b0?'+str(i)+r'\s*$',p,re.M),i
   assert '192.168.80.' not in p and '\ufffd' not in p
- (root/(which+'-full.txt')).write_text('\f'.join(pages),encoding='utf8')
+ (root/'book-full.txt').write_text('\f'.join(pages),encoding='utf8')
  qs={};ans={}
  for j,t in enumerate(pages,1):
   if 5<=j<m[169]:
@@ -78,8 +79,7 @@ for which in (['pdf','local'] if '--local' in sys.argv else ['pdf']):
  for t,i in tags.items():
   assert sol[t] in targets[i] and i in targets[sol[t]],(t,i,sol[t])
  print('PASS',len(units),'paper workshops',len(tags),'problems',guide,start,answer,answer+30)
- if which=='pdf':public=len(pages)
- else:assert len(pages)==public+24
+ assert len(pages)==answer+48
  assert all(abs(float(p.mediabox.width)-595.28)<.1 and abs(float(p.mediabox.height)-841.89)<.1 for p in d.pages)
  nlinks=0
  for i in range(start,answer):
@@ -90,3 +90,6 @@ for which in (['pdf','local'] if '--local' in sys.argv else ['pdf']):
 
   if i>start:assert start in targets[i],i
  print('PASS paper links',nlinks,'A4 pages',len(pages))
+
+if __name__ == '__main__':
+ check()

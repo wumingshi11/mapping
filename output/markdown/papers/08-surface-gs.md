@@ -4,7 +4,7 @@
 
 [← 第 7 讲](07-pgsr.md)　·　[教材目录](../README.md)　·　[第 9 讲 →](09-mesh-gaussian.md)
 
-[对照 PDF 第 320–328 页](../../pdf/三维重建与混合建图.pdf#page=320)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 320–328 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 从等值面采样到重心约束，再读 GS-SDF 式 (7)　·　正文第 5、9、10 章
 
@@ -282,7 +282,7 @@ python output/pdf/study_lab.py --save
 
 ## 参考答案
 
-[对照 PDF 第 502–502 页](../../pdf/三维重建与混合建图.pdf#page=502)
+对照 PDF 第 502–502 页
 
 <a id="p502"></a>
 

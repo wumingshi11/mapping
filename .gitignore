@@ -4,3 +4,5 @@ __pycache__/
 /output/local/
 /output/pdf/三维重建.pdf
 /output/pdf/chair.so.cuda
+/book-root.txt
+/output/markdown/三维重建与混合建图.pdf

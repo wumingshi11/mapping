@@ -56,7 +56,7 @@ def decode(blocks, original):
 
 
 def apply(b, pages):
-    base=(b.folder if b.local_reader else b.ROOT/'output')/'markdown'
+    base=b.book.source
     seen=set()
     total=0
     for file in sorted(base.rglob('*.md')):

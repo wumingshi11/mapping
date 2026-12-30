@@ -4,7 +4,7 @@
 
 [← 第 16 讲](16-pi3.md)　·　[教材目录](../README.md)　·　[第 18 讲 →](18-metric-depth.md)
 
-[对照 PDF 第 399–407 页](../../pdf/三维重建与混合建图.pdf#page=399)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 399–407 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 CVPR 2026，按 v2 图 2、表 1–2、§4.3 和复现说明　·　正文 13.3–13.4 节
 
@@ -325,7 +325,7 @@ python $CMD --model omega --images views --output omega.npz --checkpoint model.p
 
 ## 参考答案
 
-[对照 PDF 第 511–511 页](../../pdf/三维重建与混合建图.pdf#page=511)
+对照 PDF 第 511–511 页
 
 <a id="p511"></a>
 

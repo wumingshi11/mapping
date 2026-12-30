@@ -4,7 +4,7 @@
 
 [← 第 13 章](../chapters/13-前馈几何与-SLAM.md)　·　[教材目录](../README.md)　·　[第 2 讲 →](02-fusion.md)
 
-[对照 PDF 第 266–274 页](../../pdf/三维重建与混合建图.pdf#page=266)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 266–274 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 Schönberger 等，ECCV 2016　·　Yao 等，ECCV 2018　·　先复习 2.1–2.3 节
 
@@ -253,7 +253,7 @@ Redwood　各组独立平均。横坐标为相对实测深度的偏移，曲线�
 
 ## 参考答案
 
-[对照 PDF 第 495–495 页](../../pdf/三维重建与混合建图.pdf#page=495)
+对照 PDF 第 495–495 页
 
 <a id="p495"></a>
 

@@ -4,7 +4,7 @@
 
 [← 第 6 讲](06-2dgs.md)　·　[教材目录](../README.md)　·　[第 8 讲 →](08-surface-gs.md)
 
-[对照 PDF 第 312–319 页](../../pdf/三维重建与混合建图.pdf#page=312)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 312–319 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 Chen 等，TVCG　·　复核正文[第 150–151 页](../chapters/09-表面高斯.md#p150)的两种深度，回看第 1 讲的单应
 
@@ -248,7 +248,7 @@ GPU 项用公开 PGSR 与 DTU scan105。在调试相机上保存法向、距离�
 
 ## 参考答案
 
-[对照 PDF 第 501–501 页](../../pdf/三维重建与混合建图.pdf#page=501)
+对照 PDF 第 501–501 页
 
 <a id="p501"></a>
 

@@ -4,7 +4,7 @@
 
 [教材目录](README.md)　·　[第 1 章 →](chapters/01-相机观测与误差.md)
 
-[对照 PDF 第 3–4 页](../pdf/三维重建与混合建图.pdf#page=3)　·　[符号和文献](references.md#p256)　·　[公开数据](references.md#p264)
+对照 PDF 第 3–4 页　·　[符号和文献](references.md#p256)　·　[公开数据](references.md#p264)
 
 - [一张可以测量的地图与一张可以渲染的地图](#p3)
 - [用五帧图像检验深度、位姿和颜色](#p4)

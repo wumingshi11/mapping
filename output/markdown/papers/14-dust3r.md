@@ -4,7 +4,7 @@
 
 [← 第 13 讲](13-lightning-lm.md)　·　[教材目录](../README.md)　·　[第 15 讲 →](15-vggt.md)
 
-[对照 PDF 第 375–382 页](../../pdf/三维重建与混合建图.pdf#page=375)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 375–382 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 读成对回归、对应关系和七自由度图优化　·　正文 13.1、13.5 节
 
@@ -277,7 +277,7 @@ python main.py --dataset FRAMES --config config/base.yaml --calib K.yaml
 
 ## 参考答案
 
-[对照 PDF 第 508–508 页](../../pdf/三维重建与混合建图.pdf#page=508)
+对照 PDF 第 508–508 页
 
 <a id="p508"></a>
 

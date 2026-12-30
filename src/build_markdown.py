@@ -173,6 +173,9 @@ class Book:
         rel=Path(os.path.relpath(self.base/path,(self.base/self.current).parent)).as_posix()
         return rel+('#'+part if part else '')
 
+    def page_label(self,text,p):
+        return link(text,self.pdfurl(p)) if self.local else text
+
     def pdfurl(self,p):
         return Path(os.path.relpath(self.pdf,(self.base/self.current).parent)).as_posix()+f'#page={p}'
 
@@ -271,7 +274,7 @@ class Book:
         self.current=name
         title,body,keys=self.docs[name]
         self.p=body[0]
-        out=['# '+title,self.nav(),link(f'对照 PDF 第 {body[0]}–{body[-1]} 页',self.pdfurl(body[0]))+
+        out=['# '+title,self.nav(),self.page_label(f'对照 PDF 第 {body[0]}–{body[-1]} 页',body[0])+
              '　·　'+link('符号和文献',self.url('references.md','p256'))+'　·　'+link('公开数据',self.url('references.md','p264'))]
         if name.startswith('chapters/'):
             ch=b.flow_meta[self.p][0]
@@ -309,7 +312,7 @@ class Book:
         for p in body+keys:
             self.p=p
             if keys and p==keys[0]:
-                out+=[anchor('answers'),'## 参考答案',link(f'对照 PDF 第 {keys[0]}–{keys[-1]} 页',self.pdfurl(p))]
+                out+=[anchor('answers'),'## 参考答案',self.page_label(f'对照 PDF 第 {keys[0]}–{keys[-1]} 页',p)]
             head,*rows=self.pages[p]
             out.append(anchor('p'+str(p)))
             if p not in b.flow_meta and p not in study.meta and p not in keys:
@@ -326,10 +329,9 @@ class Book:
 
     def index(self):
         self.current='README.md'
-        version='个人版' if self.local else '公开版'
         out=['# 三维重建 · 从激光几何到混合训练',
-             f'{version}　·　'+link('A4 教材 PDF',self.pdfurl(1))+'　·　[导读与五帧实例](guide.md)　·　[符号与文献](references.md)　·　[实训数据](references.md#p264)',
-             '每章独立成文。先读章首目录，做完手推题后点击「查看推导」，再从答案返回原题。数字页码对应本版 PDF，文献编号链接到书末来源。',
+             (link('A4 教材 PDF',self.pdfurl(1))+'　·　' if self.local else '')+'[导读与五帧实例](guide.md)　·　[符号与文献](references.md)　·　[实训数据](references.md#p264)',
+             '每章独立成文。先读章首目录，做完手推题后点击「查看推导」，再从答案返回原题。数字页码对应按本目录排印的 PDF，文献编号链接到书末来源。',
              '随书命令从仓库根目录执行，单独给出工作目录的实验按文中说明运行。数学块可在 GitHub 或支持 LaTeX 的 Markdown 阅读器中查看。',
              '## 正文']
         header=['章节','小节','PDF 页码','手推题']
@@ -337,14 +339,14 @@ class Book:
         for ch,path in self.chapters.items():
             title,body,keys=self.docs[path]
             lines.append([link(title,path),str(sum(n.startswith(str(ch)+'.') for n in self.sections)),
-                          link(f'{body[0]}–{body[-1]}',self.pdfurl(body[0])),link(str(list(self.questions.values()).count(path)),path+'#answers')])
+                          self.page_label(f'{body[0]}–{body[-1]}',body[0]),link(str(list(self.questions.values()).count(path)),path+'#answers')])
         out+=[matrix(lines),'## 论文精讲与实训']
         lines=[['精讲','对应正文','PDF 页码']]
         for n,path in self.papers.items():
             title,body,keys=self.docs[path]
             ref=study.names[n][2]
             lines.append([link(title,path),link(b.flow_meta[ref][2],self.by_page[ref]+'#p'+str(ref)),
-                          link(f'{body[0]}–{body[-1]}',self.pdfurl(body[0]))])
+                          self.page_label(f'{body[0]}–{body[-1]}',body[0])])
         out+=[matrix(lines),'## 论文对读与中文译文']
         lines=[['阅读材料','内容','PDF 页码']]
         for n,(start,end,t,sub) in enumerate(b.reading_index,1):

@@ -99,7 +99,7 @@ def layout(b,original):
             result.append(a)
     assert set(range(3,169))<=old_number.keys()
     b.main_number={k:old_number[v] for k,v in b.main_number.items() if v in old_number}
-    if b.local_reader is False and b.__name__=='__main__':
+    if b.__name__=='__main__':
         import json
         (b.ROOT/'tmp/pdfs').mkdir(parents=True,exist_ok=True)
         (b.ROOT/'tmp/pdfs/locations.json').write_text(json.dumps(old_number))

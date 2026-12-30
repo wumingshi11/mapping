@@ -4,7 +4,7 @@
 
 [← 第 1 讲](01-mvs.md)　·　[教材目录](../README.md)　·　[第 3 讲 →](03-poisson.md)
 
-[对照 PDF 第 275–280 页](../../pdf/三维重建与混合建图.pdf#page=275)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 275–280 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 从投影关联、累积分子到重放历史　·　回看第 3 章的截断带和第 4 章的 ICP
 
@@ -199,7 +199,7 @@ python output/pdf/study_lab.py
 
 ## 参考答案
 
-[对照 PDF 第 496–496 页](../../pdf/三维重建与混合建图.pdf#page=496)
+对照 PDF 第 496–496 页
 
 <a id="p496"></a>
 

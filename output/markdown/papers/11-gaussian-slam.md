@@ -4,7 +4,7 @@
 
 [← 第 10 讲](10-gstex.md)　·　[教材目录](../README.md)　·　[第 12 讲 →](12-lic.md)
 
-[对照 PDF 第 349–356 页](../../pdf/三维重建与混合建图.pdf#page=349)　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+对照 PDF 第 349–356 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 沿相机雅可比读到关键帧与活动子图　·　正文第 4、8、12 章
 
@@ -276,7 +276,7 @@ GPU 复现先取 TUM fr1/desk 与 fr2/xyz。在 MonoGS 的 RGB-D 设置内只切
 
 ## 参考答案
 
-[对照 PDF 第 505–505 页](../../pdf/三维重建与混合建图.pdf#page=505)
+对照 PDF 第 505–505 页
 
 <a id="p505"></a>
 

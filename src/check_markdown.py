@@ -1,6 +1,6 @@
 """Check both the Markdown source and the links parsed by markdown-it."""
 import re
-import argparse
+import book_paths as book
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote
@@ -10,8 +10,8 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def check(local):
-    base=ROOT/('output/local/markdown' if local else 'output/markdown')
+def check(base=book.source):
+    local=(base/'reading/14.md').is_file()
     files=sorted(base.rglob('*.md'))
     md=MarkdownIt('commonmark').enable('table')
     ids={}
@@ -64,7 +64,8 @@ def check(local):
             continue
         fn,sep,fragment=unquote(dest).partition('#')
         target=(path.parent/fn).resolve() if fn else path
-        assert target.exists(),(path,dest)
+        if target != base/book.pdf.name:
+            assert target.exists(),(path,dest)
         if target.suffix=='.png':
             with Image.open(target) as im:
                 im.verify()
@@ -84,6 +85,4 @@ def check(local):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--local',action='store_true')
-    check(parser.parse_args().local)
+    check()
