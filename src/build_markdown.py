@@ -355,6 +355,8 @@ class Book:
         write(self.base/self.current,out)
 
     def build(self):
+        if (self.base/'chapters'/'14-SLAM.md').exists():
+            raise SystemExit('当前 Markdown 已分为 14 章。旧排版原稿只有 13 章，已停止覆盖。请直接编辑 Markdown。')
         self.images=build_figures(self.base/'assets',self.pages)
         for name in self.docs:
             self.document(name)

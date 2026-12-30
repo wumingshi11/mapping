@@ -2,11 +2,11 @@
 
 **[按章阅读 Markdown](output/markdown/README.md)**　·　[从 Markdown 生成 A4 PDF](#从-markdown-生成-a4-pdf)　·　[扩展推导与实测](src/workshop.txt)　·　[连续推导与算例](src/continuity.txt)　·　[章节讲解](src/lessons.txt)　·　[基础正文](src/course.txt)　·　[推导与实验](src/seminar.txt)　·　[论文方法中译](src/methods_zh.txt)　·　[五篇论文伴读](output/pdf/三维重建_五篇论文精读与中文译文.pdf)
 
-一本面向有 SLAM 经验读者的中文教材。以 Markdown 为原稿，按 A4 竖版排印。13 章、68 节，另有 19 讲论文精讲与实训。正文 111 道手推题与精讲 78 道推算题共 189 道，答案集中在书末。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
+一本面向有 SLAM 经验读者的中文教材。以 Markdown 为原稿，按 A4 竖版排印。14 章、76 节，另有 19 讲论文精讲与实训。正文 120 道手推题与精讲 78 道推算题共 198 道，答案附在各章和各讲末尾。点击目录可进入各章，点击题目和解答可双向跳转。各章从具体观测或反例开始，讲解方法的来由、计算、结果和失效条件，章末配公开数据实训。
 
 ## 按章节阅读 Markdown
 
-[总目录](output/markdown/README.md) 收录 13 章正文和 19 讲论文精讲，每章、每讲各有一个 Markdown 文件。章首列出小节与配套论文，章末附手推题解答，点击题号旁的链接可返回原题。插图在各文档旁的 [assets 目录](output/markdown/assets) 中，离线阅读时保留目录结构。
+[总目录](output/markdown/README.md) 收录 14 章正文和 19 讲论文精讲，每章、每讲各有一个 Markdown 文件。章首列出小节与配套论文，章末附手推题解答，点击题号旁的链接可返回原题。插图在各文档旁的 [assets 目录](output/markdown/assets) 中，离线阅读时保留目录结构。
 
 从 [五帧 RGB-D 实例](output/markdown/guide.md) 开始学习，或直接进入 [第 11 章 网格与高斯联合训练](output/markdown/chapters/11-网格与高斯联合训练.md)、[Hybrid Mesh-Gaussian 精讲](output/markdown/papers/09-mesh-gaussian.md) 和 [混合渲染论文对读](output/markdown/reading/07.md)。[符号、参考文献与公开数据](output/markdown/references.md) 可以单独查阅。
 
@@ -26,7 +26,8 @@
 | 154–167 | 多个高斯怎样共享几何？ | 对比网格绑定、SDF 约束和外推表现 |
 | 168–199 | 如何让扶手与背景分别学习颜色？ | 计算透射率，实测留出遮挡，比较 18 组 CUDA 结果 |
 | 200–225 | 渲染结果能否修正轨迹？ | 检查相机更新、激光约束和 Lightning-LM 离线地图 |
-| 226–255 | 预训练模型的相机和点图能否进入 SLAM？ | 检查 π³、VGGT、VGGT-Ω 的换序、尺度和初值 |
+| [第 13 章　前馈几何](output/markdown/chapters/13-前馈几何.md) | 前馈预测恢复了哪些几何量？ | 检验点图、换序、尺度与 3DGS 初值 |
+| [第 14 章　SLAM](output/markdown/chapters/14-SLAM.md) | 相对观测如何改变历史轨迹与地图？ | 跟踪、稠密 BA、回环与失跟恢复 |
 | 256–264 | 符号、原始论文与数据 | 按引文编号查阅 |
 | 265–428 | 论文精讲与实训 | 从第 265 页跳转到 19 讲与配套正文 |
 | 429–464 | 论文对读、方法中译与节译 | 第 429 页为独立索引 |
@@ -151,6 +152,10 @@ python output/pdf/advanced_lab.py --json run01.json
 - [几何与梯度检查](output/pdf/research_lab.py) 复算单平面退化、真实深度配合设定不透明度的合成示例，以及三组有限差分。redwood.py 和 research_lab.py 均可将压缩包路径作为第一个参数。
 - [换序实验](output/pdf/view_order.py) 的自检使用合成位姿，覆盖 10 种顺序、45 对相机、整体相似变换和局部漂移。自检不下载权重。
 
+## 第 13、14 章五帧实训
+
+运行 [geometry_slam_lab.py](output/pdf/geometry_slam_lab.py) 复算第 13.6 节的点图误差和第 14.8 节的跨帧约束，使用随书 Redwood 样例和 CPU。第 14 章的五帧参考位姿只用于评分，首尾重叠实验只验证平移图优化。
+
 ## 第 13 章 GPU 实训
 
 第 253 页使用 [DTU 数据入口](https://github.com/hbb1/2d-gaussian-splatting) 中的 scan105。固定光照，按文件名排序，取从 0 开始的第 0、4、8、12、16、20、24、28、32、36 张。依次复制到项目根目录的 `views`，文件名从 `00` 到 `09`，保留原扩展名。
@@ -191,13 +196,11 @@ python src/build_reader.py
 
 ### 从 Markdown 生成 A4 PDF
 
-从 [Markdown 目录](output/markdown/README.md) 按章阅读。默认读取 output/markdown，可在仓库根目录的 book-root.txt 中写入现有 Markdown 教材的绝对路径。一次只读取一个目录，生成的《三维重建与混合建图.pdf》与该目录的 README.md 放在一起。PDF 无须提交到仓库。排版程序使用 Markdown 中的正文、公式、表格与习题，沿用原稿提供的页面结构、插图和导航。保留页面锚点及段落顺序时，可以直接修改 Markdown 中的文字，再运行以下命令。
+第 13、14 章已在 Markdown 中拆分，现有 PDF 和排版模板保留拆分前的内容。当前请直接校对 Markdown。章节链接、公式块、插图、习题和答案可在仓库根目录检查。
 
 ~~~sh
-python -m pip install pypdfium2 markdown-it-py
+python -m pip install Pillow markdown-it-py
 python src/check_markdown.py
-python src/build_pdf.py
-python src/check_edition.py
 ~~~
 
-新增段落、调整章节结构或更改分页时，请先把需要保留的文字改动同步到 `src` 下的原稿，再运行 `python src/build_markdown.py`。这一步会覆盖同名 Markdown 文件。核对各章 Markdown 后，再执行上面的检查与排版命令。
+默认检查 `output/markdown`。若使用单独的教材目录，可将它的绝对路径写入仓库根目录的 `book-root.txt`。

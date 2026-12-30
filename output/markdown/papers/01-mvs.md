@@ -2,7 +2,7 @@
 
 # 第 1 讲　COLMAP 与 MVSNet　相机多了，深度就准吗
 
-[← 第 13 章](../chapters/13-前馈几何与-SLAM.md)　·　[教材目录](../README.md)　·　[第 2 讲 →](02-fusion.md)
+[← 第 14 章](../chapters/14-SLAM.md)　·　[教材目录](../README.md)　·　[第 2 讲 →](02-fusion.md)
 
 对照 PDF 第 266–274 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
@@ -283,4 +283,4 @@ Redwood　各组独立平均。横坐标为相对实测深度的偏移，曲线�
 
 ---
 
-[返回开头](#top)　·　[← 第 13 章](../chapters/13-前馈几何与-SLAM.md)　·　[教材目录](../README.md)　·　[第 2 讲 →](02-fusion.md)
+[返回开头](#top)　·　[← 第 14 章](../chapters/14-SLAM.md)　·　[教材目录](../README.md)　·　[第 2 讲 →](02-fusion.md)

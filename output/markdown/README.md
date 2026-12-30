@@ -6,6 +6,8 @@
 
 随书命令从仓库根目录执行，单独给出工作目录的实验按文中说明运行。数学块可在 GitHub 或支持 LaTeX 的 Markdown 阅读器中查看。
 
+> 第 13、14 章已拆分并扩写。两章请读 Markdown。现有 PDF 仍保留拆分前的第 13 章，其他章节的页码供对照。
+
 ## 正文
 
 | 章节 | 小节 | PDF 页码 | 手推题 |
@@ -22,7 +24,8 @@
 | [第 10 章　共享几何](chapters/10-共享几何.md) | 4 | 154–167 | [7](chapters/10-共享几何.md#answers) |
 | [第 11 章　网格与高斯联合训练](chapters/11-网格与高斯联合训练.md) | 8 | 168–199 | [11](chapters/11-网格与高斯联合训练.md#answers) |
 | [第 12 章　多传感器融合建图](chapters/12-多传感器融合建图.md) | 6 | 200–225 | [12](chapters/12-多传感器融合建图.md#answers) |
-| [第 13 章　前馈几何与 SLAM](chapters/13-前馈几何与-SLAM.md) | 6 | 226–255 | [14](chapters/13-前馈几何与-SLAM.md#answers) |
+| [第 13 章　前馈几何](chapters/13-前馈几何.md) | 6 | 待排版 | [14](chapters/13-前馈几何.md#answers) |
+| [第 14 章　SLAM](chapters/14-SLAM.md) | 8 | 待排版 | [9](chapters/14-SLAM.md#answers) |
 
 ## 论文精讲与实训
 
@@ -41,12 +44,12 @@
 | [第 11 讲　MonoGS 与 Gaussian-SLAM　相机究竟被什么拉住](papers/11-gaussian-slam.md) | [12.3　渲染位姿观测、深度补全与配准不确定性](chapters/12-多传感器融合建图.md#p208) | 349–356 |
 | [第 12 讲　Gaussian-LIC 到 LIC2　地图怎样反馈给轨迹](papers/12-lic.md) | [12.2　Gaussian-LIC 与 LIC2 的连续轨迹和惯性约束](chapters/12-多传感器融合建图.md#p203) | 357–366 |
 | [第 13 讲　Lightning-LM　平面图集和自由高斯如何分工](papers/13-lightning-lm.md) | [12.5　回环校正与 Lightning-LM 离线建图](chapters/12-多传感器融合建图.md#p218) | 367–374 |
-| [第 14 讲　DUSt3R 到 MASt3R-SLAM　从点图恢复约束](papers/14-dust3r.md) | [13.1　DUSt3R 点图与 MASt3R-SLAM 配准](chapters/13-前馈几何与-SLAM.md#p227) | 375–382 |
-| [第 15 讲　VGGT　一次前向为什么有两种点云](papers/15-vggt.md) | [13.2　VGGT 与 π³ 的参考系、换序和尺度对齐](chapters/13-前馈几何与-SLAM.md#p231) | 383–390 |
-| [第 16 讲　π³ 与 Pi3X　不指定参考帧以后](papers/16-pi3.md) | [13.2　VGGT 与 π³ 的参考系、换序和尺度对齐](chapters/13-前馈几何与-SLAM.md#p233) | 391–398 |
-| [第 17 讲　VGGT-Ω　怎样核对模型、权重与评测协议](papers/17-vggt-omega.md) | [13.3　置信度校准、换序稳定性与注意力开销](chapters/13-前馈几何与-SLAM.md#p239) | 399–407 |
-| [第 18 讲　DA3、MapAnything 与 Pi3X　把尺子交给网络](papers/18-metric-depth.md) | [13.4　位姿与深度评测、模型消融与米制输入](chapters/13-前馈几何与-SLAM.md#p245) | 408–416 |
-| [第 19 讲　综合实训　点图更准，混合建图就更好吗](papers/19-capstone.md) | [13.6　实训　输入换序与 3DGS 初始化对照](chapters/13-前馈几何与-SLAM.md#p254) | 417–428 |
+| [第 14 讲　DUSt3R 到 MASt3R-SLAM　从点图恢复约束](papers/14-dust3r.md) | [13.1　点图](chapters/13-前馈几何.md#s13.1) · [14.3　视线匹配](chapters/14-SLAM.md#s14.3) | 375–382 |
+| [第 15 讲　VGGT　一次前向为什么有两种点云](papers/15-vggt.md) | [13.2　VGGT 与 π³ 的参考系、换序和尺度对齐](chapters/13-前馈几何.md#p231) | 383–390 |
+| [第 16 讲　π³ 与 Pi3X　不指定参考帧以后](papers/16-pi3.md) | [13.2　VGGT 与 π³ 的参考系、换序和尺度对齐](chapters/13-前馈几何.md#p233) | 391–398 |
+| [第 17 讲　VGGT-Ω　怎样核对模型、权重与评测协议](papers/17-vggt-omega.md) | [13.3　置信度校准、换序稳定性与注意力开销](chapters/13-前馈几何.md#p239) | 399–407 |
+| [第 18 讲　DA3、MapAnything 与 Pi3X　把尺子交给网络](papers/18-metric-depth.md) | [13.4　位姿与深度评测、模型消融与米制输入](chapters/13-前馈几何.md#p245) | 408–416 |
+| [第 19 讲　综合实训　点图更准，混合建图就更好吗](papers/19-capstone.md) | [13.6　实训　点图误差、输入换序与 3DGS 初始化](chapters/13-前馈几何.md#p254) | 417–428 |
 
 ## 论文对读与中文译文
 

@@ -344,6 +344,12 @@ SSIM 对局部亮度、对比度和结构敏感。LPIPS 比较深度网络特征
 
 **〔49〕** [Murai 等 · MASt3R-SLAM: Real-Time Dense SLAM with 3D Reconstruction Priors · CVPR 2025](https://arxiv.org/abs/2412.12392v1)
 
+<a id="ref-49a"></a>
+
+**〔49a〕** [Teed 与 Deng · DROID-SLAM · NeurIPS 2021](https://proceedings.neurips.cc/paper_files/paper/2021/file/89fcd07f20b6785b92134bd6c1d0fa42-Paper.pdf)
+
+> [第 14.4 节](chapters/14-SLAM.md#s14.4)对照式 (4) 的修正对应和稠密束调整，检查逆深度块可逐点消元的条件。
+
 <a id="ref-50"></a>
 
 **〔50〕** [Wang 等 · VGGT: Visual Geometry Grounded Transformer · CVPR 2025](https://arxiv.org/abs/2503.11651v1)
@@ -434,7 +440,7 @@ SSIM 对局部亮度、对比度和结构敏感。LPIPS 比较深度网络特征
 
 <a id="ref-20"></a>
 
-**〔20〕** [Open3D · SampleRedwoodRGBDImages.zip · 第 1、3–6、11 章](https://github.com/isl-org/open3d_downloads/releases/download/20220301-data/SampleRedwoodRGBDImages.zip)
+**〔20〕** [Open3D · SampleRedwoodRGBDImages.zip · 第 1、3–6、11、13、14 章](https://github.com/isl-org/open3d_downloads/releases/download/20220301-data/SampleRedwoodRGBDImages.zip)
 
 > 下载后保留原名，与配套 redwood.py 放在同一目录。使用 Python 3、NumPy 和 Pillow 即可复算实测表，另做第 3 章需安装 Open3D。
 

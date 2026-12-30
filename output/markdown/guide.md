@@ -31,7 +31,7 @@
 
 ### 显式基元重新回到前台
 
-2023 年 3DGS [〔1〕](references.md#ref-1) 把计算集中到可见高斯的投影。2024 年 2DGS [〔2〕](references.md#ref-2) 为每个局部基元提供可求交的盘面。混合方法用平面、网格或 SDF 约束几何。第 13 章回到输入端，讲 VGGT、π³ 与 VGGT-Ω 怎样从照片估计相机和结构。
+2023 年 3DGS [〔1〕](references.md#ref-1) 把计算集中到可见高斯的投影。2024 年 2DGS [〔2〕](references.md#ref-2) 为每个局部基元提供可求交的盘面。混合方法用平面、网格或 SDF 约束几何。第 13 章回到输入端，讲 VGGT、π³ 与 VGGT-Ω 怎样从照片估计相机和结构。[第 14 章](chapters/14-SLAM.md)把这些预测放回时间序列，检验跟踪、回环与地图校正。
 
 > **阅读约定**
 >
@@ -61,7 +61,7 @@ python output/pdf/advanced_lab.py --json run01.json
 | 第 4 章 | 低残差能否证明相机已经对齐 | robust 与 wall |
 | 第 6、11 章 | 增加纹理自由度后几何还剩多少约束 | profile |
 | 第 8–9 章 | 漏掉一条梯度，中心能否照样移动 | checks |
-| 第 12–13 章 | 换坐标、改尺度和真实漂移怎样区分 | view_order.py |
+| 第 12–14 章 | 换坐标、改尺度和真实漂移怎样区分 | view_order.py、geometry_slam_lab.py |
 
 ### 把实验分成三个相互独立的问题
 
