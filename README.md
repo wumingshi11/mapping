@@ -10,6 +10,10 @@
 
 从 [五帧 RGB-D 实例](output/markdown/guide.md) 开始学习，或直接进入 [第 11 章 网格与高斯联合训练](output/markdown/chapters/11-网格与高斯联合训练.md)、[Hybrid Mesh-Gaussian 精讲](output/markdown/papers/09-mesh-gaussian.md) 和 [混合渲染论文对读](output/markdown/reading/07.md)。[符号、参考文献与公开数据](output/markdown/references.md) 可以单独查阅。
 
+## 按发展脉络阅读
+
+从[表面重建、渲染与定位](output/markdown/guide.md#history)进入全书。第 13 章梳理[从多视图匹配到联合预测](output/markdown/chapters/13-前馈几何.md#history13)的演变。第 14 章沿[联合滤波、关键帧与学习型 SLAM](output/markdown/chapters/14-SLAM.md#history14)讲到[两代 VGGT-SLAM 的子图拼接](output/markdown/chapters/14-SLAM.md#submap-history)。
+
 ## 每章解决什么问题
 
 | 页码 | 问题 | 检验方法 |

@@ -348,7 +348,7 @@ SSIM 对局部亮度、对比度和结构敏感。LPIPS 比较深度网络特征
 
 **〔49a〕** [Teed 与 Deng · DROID-SLAM · NeurIPS 2021](https://proceedings.neurips.cc/paper_files/paper/2021/file/89fcd07f20b6785b92134bd6c1d0fa42-Paper.pdf)
 
-> [第 14.4 节](chapters/14-SLAM.md#s14.4)对照式 (4) 的修正对应和稠密束调整，检查逆深度块可逐点消元的条件。
+> [第 14.3 节](chapters/14-SLAM.md#s14.3)对照式 (4) 的修正对应和稠密束调整，检查逆深度块可逐点消元的条件。
 
 <a id="ref-50"></a>
 
@@ -427,6 +427,58 @@ SSIM 对局部亮度、对比度和结构敏感。LPIPS 比较深度网络特征
 **〔65〕** [Dao · FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning](https://arxiv.org/abs/2307.08691)
 
 > 第 13 章。分清分块算法、并行工作分配和修改注意力连接关系三种途径。VGGT-Ω 的资源测量条件见 [〔52〕](#ref-52)。
+
+<a id="history-references"></a>
+
+### 发展脉络补充文献
+
+以下按正文讨论顺序编号。论文年份采用所列会议、期刊或预印本的年份。同一论文若先后有两个年份，章中会标明所用版本。
+
+<a id="ref-66"></a>
+
+**〔66〕** [Schönberger、Frahm · Structure-from-Motion Revisited · CVPR 2016](https://openaccess.thecvf.com/content_cvpr_2016/papers/Schonberger_Structure-From-Motion_Revisited_CVPR_2016_paper.pdf)
+
+> 配合 [〔27〕](#ref-27) 区分相机注册和已知相机后的深度估计。看一幅未注册照片时，先查哪一步没有产生后端需要的观测。
+
+<a id="ref-67"></a>
+
+**〔67〕** [Sun 等 · LoFTR · CVPR 2021](https://openaccess.thecvf.com/content/CVPR2021/papers/Sun_LoFTR_Detector-Free_Local_Feature_Matching_With_Transformers_CVPR_2021_paper.pdf)
+
+> 对照 [〔28〕](#ref-28)、[〔47〕](#ref-47)。写出匹配坐标、深度和点图三个输出各自还缺什么，才能恢复同一空间点。
+
+<a id="ref-68"></a>
+
+**〔68〕** [Davison 等 · MonoSLAM · TPAMI 2007](https://pubmed.ncbi.nlm.nih.gov/17431302/)
+
+<a id="ref-69"></a>
+
+**〔69〕** [Klein、Murray · Parallel Tracking and Mapping for Small AR Workspaces · ISMAR 2007](https://www.robots.ox.ac.uk/~lav/Papers/klein_murray_ismar2007/)
+
+> 两篇同年工作一起读。前者沿状态协方差追踪路标之间的联系，后者看关键帧保留了哪些能重新线性化的观测。
+
+<a id="ref-70"></a>
+
+**〔70〕** [Mur-Artal 等 · ORB-SLAM · 2015](https://arxiv.org/abs/1502.00956)
+
+<a id="ref-71"></a>
+
+**〔71〕** [Mur-Artal、Tardós · ORB-SLAM2 · 2017](https://arxiv.org/abs/1610.06475)
+
+<a id="ref-72"></a>
+
+**〔72〕** [Qin、Li、Shen · VINS-Mono · 2017 年预印本](https://arxiv.org/abs/1708.03852)
+
+> 对照 [〔15〕](#ref-15) 的多地图系统。一边看哪些观测提供了尺度，另一边看回环与重定位用了哪些历史数据。
+
+<a id="ref-73"></a>
+
+**〔73〕** [Maggio、Lim、Carlone · VGGT-SLAM · 2025](https://arxiv.org/abs/2505.12549)
+
+<a id="ref-74"></a>
+
+**〔74〕** [VGGT-SLAM 2.0 · 2026 年预印本 v1](https://arxiv.org/html/2601.19887v1)
+
+> [第 14.6 节](chapters/14-SLAM.md#submap-history)对照两篇工作的图节点与边，再复算第二篇表 I 的轨迹误差。区分同一张照片跨窗口的尺度差与真实相机运动。
 
 > **配套数值**
 >

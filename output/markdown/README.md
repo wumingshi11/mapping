@@ -8,6 +8,8 @@
 
 > 第 13、14 章已拆分并扩写。两章请读 Markdown。现有 PDF 仍保留拆分前的第 13 章，其他章节的页码供对照。
 
+**发展脉络**　[全书导读](guide.md#history) · [从 SfM 到前馈几何](chapters/13-前馈几何.md#history13) · [从滤波到学习型 SLAM](chapters/14-SLAM.md#history14) · [两代 VGGT-SLAM](chapters/14-SLAM.md#submap-history)
+
 ## 正文
 
 | 章节 | 小节 | PDF 页码 | 手推题 |
@@ -44,7 +46,7 @@
 | [第 11 讲　MonoGS 与 Gaussian-SLAM　相机究竟被什么拉住](papers/11-gaussian-slam.md) | [12.3　渲染位姿观测、深度补全与配准不确定性](chapters/12-多传感器融合建图.md#p208) | 349–356 |
 | [第 12 讲　Gaussian-LIC 到 LIC2　地图怎样反馈给轨迹](papers/12-lic.md) | [12.2　Gaussian-LIC 与 LIC2 的连续轨迹和惯性约束](chapters/12-多传感器融合建图.md#p203) | 357–366 |
 | [第 13 讲　Lightning-LM　平面图集和自由高斯如何分工](papers/13-lightning-lm.md) | [12.5　回环校正与 Lightning-LM 离线建图](chapters/12-多传感器融合建图.md#p218) | 367–374 |
-| [第 14 讲　DUSt3R 到 MASt3R-SLAM　从点图恢复约束](papers/14-dust3r.md) | [13.1　点图](chapters/13-前馈几何.md#s13.1) · [14.3　视线匹配](chapters/14-SLAM.md#s14.3) | 375–382 |
+| [第 14 讲　DUSt3R 到 MASt3R-SLAM　从点图恢复约束](papers/14-dust3r.md) | [13.1　点图](chapters/13-前馈几何.md#s13.1) · [14.4　视线匹配](chapters/14-SLAM.md#s14.4) | 375–382 |
 | [第 15 讲　VGGT　一次前向为什么有两种点云](papers/15-vggt.md) | [13.2　VGGT 与 π³ 的参考系、换序和尺度对齐](chapters/13-前馈几何.md#p231) | 383–390 |
 | [第 16 讲　π³ 与 Pi3X　不指定参考帧以后](papers/16-pi3.md) | [13.2　VGGT 与 π³ 的参考系、换序和尺度对齐](chapters/13-前馈几何.md#p233) | 391–398 |
 | [第 17 讲　VGGT-Ω　怎样核对模型、权重与评测协议](papers/17-vggt-omega.md) | [13.3　置信度校准、换序稳定性与注意力开销](chapters/13-前馈几何.md#p239) | 399–407 |

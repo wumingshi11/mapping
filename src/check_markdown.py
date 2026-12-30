@@ -77,8 +77,8 @@ def check(base=book.source):
     print(base, len(files),totals)
     assert totals['q']==totals['a']==198 and totals['s']==76
     assert totals['images']==(89 if local else 84)
-    assert totals['tables']==(280 if local else 267)
-    assert (totals['latex'], totals['blocks'])==((348,214) if local else (341,190))
+    assert totals['tables']==(283 if local else 270)
+    assert (totals['latex'], totals['blocks'])==((349,214) if local else (342,190))
     assert set(ids)-{base/'README.md'}<={ (p.parent/unquote(dest).split('#')[0]).resolve()
         for p,dest in links if p==base/'README.md' and not dest.startswith('http') }
 
