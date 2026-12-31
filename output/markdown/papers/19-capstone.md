@@ -4,7 +4,7 @@
 
 [← 第 18 讲](18-metric-depth.md)　·　[教材目录](../README.md)　·　[符号、参考文献与公开数据 →](../references.md)
 
-对照 PDF 第 417–428 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 闭卷推演、公开样例实测与 GPU 研究设计　·　回到正文[第 13.6 节实训 C](../chapters/13-前馈几何.md#p254)
 
@@ -381,8 +381,6 @@ A 与 B 采用双方都能提供的较小点数，先固定空间覆盖分层，
 <a id="answers"></a>
 
 ## 参考答案
-
-对照 PDF 第 513–513 页
 
 <a id="p513"></a>
 

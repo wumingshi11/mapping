@@ -4,7 +4,7 @@
 
 [← 第 13 讲](13-lightning-lm.md)　·　[教材目录](../README.md)　·　[第 15 讲 →](15-vggt.md)
 
-对照 PDF 第 375–382 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 读成对回归、对应关系和七自由度图优化　·　正文 [13.1](../chapters/13-前馈几何.md#s13.1)、[13.5](../chapters/13-前馈几何.md#s13.5) 与 [14.4 节](../chapters/14-SLAM.md#s14.4)
 
@@ -276,8 +276,6 @@ python main.py --dataset FRAMES --config config/base.yaml --calib K.yaml
 <a id="answers"></a>
 
 ## 参考答案
-
-对照 PDF 第 508–508 页
 
 <a id="p508"></a>
 

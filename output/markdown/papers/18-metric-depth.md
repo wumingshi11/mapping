@@ -4,7 +4,7 @@
 
 [← 第 17 讲](17-vggt-omega.md)　·　[教材目录](../README.md)　·　[第 19 讲 →](19-capstone.md)
 
-对照 PDF 第 408–416 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 从输出表示到条件输入，最后用独立锚点验收　·　正文 13.4–13.5 节
 
@@ -265,8 +265,6 @@ GPU 部分用有相机和深度的公开 ScanNet 序列或 TUM RGB-D。把 RGB �
 <a id="answers"></a>
 
 ## 参考答案
-
-对照 PDF 第 512–512 页
 
 <a id="p512"></a>
 

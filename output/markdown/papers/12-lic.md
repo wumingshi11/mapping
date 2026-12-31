@@ -4,7 +4,7 @@
 
 [← 第 11 讲](11-gaussian-slam.md)　·　[教材目录](../README.md)　·　[第 13 讲 →](13-lightning-lm.md)
 
-对照 PDF 第 357–366 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 先读初代 §III，再读 LIC2 v3 式 (17)–(22)、算法 1 和附录　·　正文第 12 章
 
@@ -318,8 +318,6 @@ roslaunch cocolic odometry.launch config_path:=config/ct_odometry_fastlivo2.yaml
 <a id="answers"></a>
 
 ## 参考答案
-
-对照 PDF 第 506–506 页
 
 <a id="p506"></a>
 

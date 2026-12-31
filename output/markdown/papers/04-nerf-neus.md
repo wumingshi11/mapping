@@ -4,7 +4,7 @@
 
 [← 第 3 讲](03-poisson.md)　·　[教材目录](../README.md)　·　[第 5 讲 →](05-3dgs.md)
 
-对照 PDF 第 288–295 页　·　[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
+[符号和文献](../references.md#p256)　·　[公开数据](../references.md#p264)
 
 Mildenhall 等，ECCV 2020　·　Wang 等，NeurIPS 2021　·　正文第 7 章
 
@@ -256,8 +256,6 @@ python output/pdf/study_lab.py
 <a id="answers"></a>
 
 ## 参考答案
-
-对照 PDF 第 498–498 页
 
 <a id="p498"></a>
 
